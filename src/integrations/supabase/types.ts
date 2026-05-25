@@ -102,39 +102,51 @@ export type Database = {
         Row: {
           brand_name: string | null
           created_at: string
+          dea_schedule: string | null
           description: string | null
           dosage_form: string | null
+          fda_approval_date: string | null
           generic_name: string
           id: string
           is_generic: boolean | null
           manufacturer: string | null
+          metadata: Json
           ndc_code: string | null
+          rxnorm_cui: string | null
           strength: string | null
           therapeutic_class: string | null
         }
         Insert: {
           brand_name?: string | null
           created_at?: string
+          dea_schedule?: string | null
           description?: string | null
           dosage_form?: string | null
+          fda_approval_date?: string | null
           generic_name: string
           id?: string
           is_generic?: boolean | null
           manufacturer?: string | null
+          metadata?: Json
           ndc_code?: string | null
+          rxnorm_cui?: string | null
           strength?: string | null
           therapeutic_class?: string | null
         }
         Update: {
           brand_name?: string | null
           created_at?: string
+          dea_schedule?: string | null
           description?: string | null
           dosage_form?: string | null
+          fda_approval_date?: string | null
           generic_name?: string
           id?: string
           is_generic?: boolean | null
           manufacturer?: string | null
+          metadata?: Json
           ndc_code?: string | null
+          rxnorm_cui?: string | null
           strength?: string | null
           therapeutic_class?: string | null
         }
@@ -182,6 +194,48 @@ export type Database = {
         }
         Relationships: []
       }
+      organizations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          npi: string | null
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          subscription_status: string
+          subscription_tier: string
+          tax_id_encrypted: string | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          npi?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string
+          subscription_tier?: string
+          tax_id_encrypted?: string | null
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          npi?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string
+          subscription_tier?: string
+          tax_id_encrypted?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pharmacies: {
         Row: {
           address: string | null
@@ -189,11 +243,13 @@ export type Database = {
           city: string | null
           created_at: string
           hours: string | null
+          hours_jsonb: Json | null
           id: string
           is_active: boolean
           latitude: number | null
           longitude: number | null
           name: string
+          npi_number: string | null
           phone: string | null
           state: string | null
           zip: string | null
@@ -204,11 +260,13 @@ export type Database = {
           city?: string | null
           created_at?: string
           hours?: string | null
+          hours_jsonb?: Json | null
           id?: string
           is_active?: boolean
           latitude?: number | null
           longitude?: number | null
           name: string
+          npi_number?: string | null
           phone?: string | null
           state?: string | null
           zip?: string | null
@@ -219,11 +277,13 @@ export type Database = {
           city?: string | null
           created_at?: string
           hours?: string | null
+          hours_jsonb?: Json | null
           id?: string
           is_active?: boolean
           latitude?: number | null
           longitude?: number | null
           name?: string
+          npi_number?: string | null
           phone?: string | null
           state?: string | null
           zip?: string | null
@@ -236,6 +296,7 @@ export type Database = {
           drug_id: string
           freshness_decay: number | null
           id: string
+          metadata: Json
           pharmacy_id: string
           price_cash: number | null
           price_coupon: number | null
@@ -253,6 +314,7 @@ export type Database = {
           drug_id: string
           freshness_decay?: number | null
           id?: string
+          metadata?: Json
           pharmacy_id: string
           price_cash?: number | null
           price_coupon?: number | null
@@ -270,6 +332,7 @@ export type Database = {
           drug_id?: string
           freshness_decay?: number | null
           id?: string
+          metadata?: Json
           pharmacy_id?: string
           price_cash?: number | null
           price_coupon?: number | null
@@ -306,6 +369,7 @@ export type Database = {
           full_name: string | null
           id: string
           onboarded: boolean
+          organization_id: string | null
           organization_name: string | null
           updated_at: string
         }
@@ -315,6 +379,7 @@ export type Database = {
           full_name?: string | null
           id: string
           onboarded?: boolean
+          organization_id?: string | null
           organization_name?: string | null
           updated_at?: string
         }
@@ -324,10 +389,19 @@ export type Database = {
           full_name?: string | null
           id?: string
           onboarded?: boolean
+          organization_id?: string | null
           organization_name?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       saved_drugs: {
         Row: {
