@@ -435,6 +435,27 @@ export type Database = {
           },
         ]
       }
+      system_config: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -458,7 +479,18 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      email_health_today: {
+        Row: {
+          daily_cap: number | null
+          failed_today: number | null
+          health_status: string | null
+          in_flight: number | null
+          pending_now: number | null
+          sent_today: number | null
+          warning_threshold: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_price_alerts: { Args: never; Returns: number }

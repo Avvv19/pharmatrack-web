@@ -1,6 +1,12 @@
 // Dispatcher: drains pending rows from public.email_outbox and sends via Resend.
 //
 // Hardening (production-grade):
+//   - Daily send cap (configurable via system_config.daily_email_cap):
+//       * Hard cap defaults to 90 (10-row buffer under Resend free tier 100/day).
+//       * Warning fires once/day when sent_today >= warning_threshold (default 75).
+//       * Cap-reached fires once/day when sent_today >= limit. Both leave an
+//         audit row in email_outbox (status='failed', template='admin_alert').
+//       * Partial-batch slicing: never pull more rows than (cap - sent_today).
 //   - BATCH_SIZE 20 per invocation (under Resend free-tier ~2 req/s ceiling).
 //   - SEND_DELAY_MS 600ms between Resend calls (~1.6 req/s sustained).
 //   - DEADLINE_MS 25s per invocation: stop pulling new rows once exceeded;
@@ -17,6 +23,10 @@ const BATCH_SIZE = 20;
 const SEND_DELAY_MS = 600;
 const DEADLINE_MS = 25_000;
 const MAX_ATTEMPTS = 3;
+
+// Fallbacks if system_config is missing/unreadable.
+const DEFAULT_DAILY_CAP = 90;
+const DEFAULT_WARNING_THRESHOLD = 75;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -100,6 +110,47 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// Insert a once-per-day admin sentinel row. Uses a check-then-insert
+// pattern keyed on (template='admin_alert', last_error=<event>, created_at >= CURRENT_DATE).
+// Returns true if a new sentinel was inserted (i.e. this is the first
+// occurrence today), false if one already exists.
+async function logDailySentinelOnce(
+  supabase: ReturnType<typeof createClient>,
+  event: string,
+  payload: Record<string, unknown>,
+): Promise<boolean> {
+  const todayUtc = new Date().toISOString().slice(0, 10) + "T00:00:00.000Z";
+
+  const { data: existing, error: selErr } = await supabase
+    .from("email_outbox")
+    .select("id")
+    .eq("template", "admin_alert")
+    .eq("last_error", event)
+    .gte("created_at", todayUtc)
+    .limit(1);
+
+  if (selErr) {
+    console.log(JSON.stringify({ event: "sentinel_select_error", which: event, error: selErr.message }));
+    return false;
+  }
+  if (existing && existing.length > 0) return false;
+
+  const { error: insErr } = await supabase.from("email_outbox").insert({
+    to_email: "admin@pharmatrack.local",
+    template: "admin_alert",
+    payload,
+    status: "failed",
+    last_error: event,
+    attempts: 99,
+  });
+
+  if (insErr) {
+    console.log(JSON.stringify({ event: "sentinel_insert_error", which: event, error: insErr.message }));
+    return false;
+  }
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -119,13 +170,110 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
+  // -----------------------------------------------------------------
+  // Daily-cap guard. Runs BEFORE pulling pending rows.
+  // -----------------------------------------------------------------
+  let dailyCap = DEFAULT_DAILY_CAP;
+  let warningThreshold = DEFAULT_WARNING_THRESHOLD;
+
+  const { data: cfgRow, error: cfgErr } = await supabase
+    .from("system_config")
+    .select("value")
+    .eq("key", "daily_email_cap")
+    .maybeSingle();
+
+  if (cfgErr) {
+    console.log(JSON.stringify({ event: "system_config_read_error", error: cfgErr.message }));
+  } else if (cfgRow?.value) {
+    const v = cfgRow.value as { limit?: number; warning_threshold?: number };
+    if (typeof v.limit === "number" && v.limit > 0) dailyCap = v.limit;
+    if (typeof v.warning_threshold === "number" && v.warning_threshold > 0) {
+      warningThreshold = v.warning_threshold;
+    }
+  }
+
+  const todayUtc = new Date().toISOString().slice(0, 10) + "T00:00:00.000Z";
+  const { count: sentToday, error: countErr } = await supabase
+    .from("email_outbox")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "sent")
+    .gte("sent_at", todayUtc);
+
+  if (countErr) {
+    console.log(JSON.stringify({ event: "sent_count_error", error: countErr.message }));
+    return new Response(JSON.stringify({ error: countErr.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const alreadySent = sentToday ?? 0;
+
+  // Cap reached -> log once, leave audit row, return early.
+  if (alreadySent >= dailyCap) {
+    console.log(JSON.stringify({
+      event: "daily_cap_reached",
+      sent_today: alreadySent,
+      cap: dailyCap,
+      timestamp: new Date().toISOString(),
+    }));
+
+    await logDailySentinelOnce(supabase, "daily_cap_reached", {
+      event: "daily_cap_reached",
+      sent_today: alreadySent,
+      cap: dailyCap,
+      ts: new Date().toISOString(),
+    });
+
+    return new Response(
+      JSON.stringify({
+        processed: 0,
+        reason: "daily_cap_reached",
+        sent_today: alreadySent,
+        cap: dailyCap,
+      }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  }
+
+  // Warning threshold crossed -> log once, leave audit row, continue.
+  if (alreadySent >= warningThreshold) {
+    const inserted = await logDailySentinelOnce(supabase, "daily_cap_warning", {
+      event: "daily_cap_warning",
+      sent_today: alreadySent,
+      cap: dailyCap,
+      warning_threshold: warningThreshold,
+      percentage: Math.round((alreadySent / dailyCap) * 100),
+      ts: new Date().toISOString(),
+    });
+    if (inserted) {
+      console.log(JSON.stringify({
+        event: "daily_cap_warning",
+        sent_today: alreadySent,
+        cap: dailyCap,
+        percentage: Math.round((alreadySent / dailyCap) * 100),
+      }));
+    }
+  }
+
+  // Slice batch so we never overshoot the cap.
+  const remainingBudget = dailyCap - alreadySent;
+  const effectiveBatch = Math.max(0, Math.min(BATCH_SIZE, remainingBudget));
+
+  if (effectiveBatch === 0) {
+    return new Response(
+      JSON.stringify({ processed: 0, reason: "no_budget", sent_today: alreadySent, cap: dailyCap }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  }
+
   const { data: rows, error: selErr } = await supabase
     .from("email_outbox")
     .select("id, to_email, to_name, template, payload, attempts")
     .eq("status", "pending")
     .lt("attempts", MAX_ATTEMPTS)
     .order("created_at", { ascending: true })
-    .limit(BATCH_SIZE);
+    .limit(effectiveBatch);
 
   if (selErr) {
     console.log(JSON.stringify({ event: "select_error", error: selErr.message }));
@@ -253,6 +401,10 @@ Deno.serve(async (req) => {
     JSON.stringify({
       processed: results.length,
       deadline_hit: deadlineHit,
+      sent_today_before: alreadySent,
+      cap: dailyCap,
+      warning_threshold: warningThreshold,
+      effective_batch: effectiveBatch,
       duration_ms: Date.now() - startedAt,
       results,
     }),
