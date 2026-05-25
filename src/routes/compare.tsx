@@ -30,7 +30,9 @@ export const Route = createFileRoute("/compare")({
 type SortKey = "price" | "trust" | "pharmacy";
 
 function ComparePage() {
-  const { drug_id, zip } = Route.useSearch();
+  const { drug_id, zip, radius } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const radiusMiles = radius ?? 25;
   const [sort, setSort] = useState<SortKey>("price");
   const [explainOpen, setExplainOpen] = useState(false);
 
@@ -45,10 +47,40 @@ function ComparePage() {
     enabled: !!drug_id,
   });
 
+  // When a ZIP is set, use the radius RPC. Otherwise list all verified prices.
+  const useRadius = !!zip && /^\d{5}$/.test(zip);
+
   const { data: rows, isLoading } = useQuery({
-    queryKey: ["prices", drug_id],
+    queryKey: ["prices", drug_id, useRadius ? zip : null, useRadius ? radiusMiles : null],
     queryFn: async () => {
       if (!drug_id) return [];
+      if (useRadius) {
+        const { data, error } = await supabase.rpc("prices_near_zip", {
+          p_drug_id: drug_id,
+          p_zip: zip!,
+          p_radius_miles: radiusMiles,
+        });
+        if (error) throw error;
+        return (data ?? []).map((r) => ({
+          id: r.price_id,
+          price_cash: r.price_cash,
+          price_insurance: r.price_insurance,
+          price_coupon: r.price_coupon,
+          trust_score: r.trust_score,
+          reported_at: r.reported_at,
+          verified: r.verified,
+          distance_miles: Number(r.distance_miles ?? 0),
+          pharmacies: {
+            id: r.pharmacy_id,
+            name: r.pharmacy_name,
+            chain_name: r.chain_name,
+            city: r.city,
+            state: r.state,
+            zip: r.zip,
+            address: null,
+          },
+        }));
+      }
       const { data, error } = await supabase
         .from("prices")
         .select(`
@@ -59,7 +91,7 @@ function ComparePage() {
         .order("price_cash", { ascending: true })
         .limit(50);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map((r) => ({ ...r, distance_miles: null as number | null }));
     },
     enabled: !!drug_id,
   });
