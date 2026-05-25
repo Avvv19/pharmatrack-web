@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -41,12 +41,12 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-const fade = {
+const fade: Variants = {
   hidden: { opacity: 0, y: 16 },
   show: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] as const },
   }),
 };
 
