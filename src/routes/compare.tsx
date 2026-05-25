@@ -7,11 +7,13 @@ import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Sparkles } from "lucide
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { TrustBadge } from "@/components/trust-badge";
+import { SaveAlertActions } from "@/components/save-alert-actions";
 import { formatPrice, getTrustTier } from "@/lib/trust";
 
 const searchSchema = z.object({
   drug_id: z.string().uuid().optional(),
   zip: z.string().optional(),
+  radius: z.coerce.number().min(5).max(250).optional(),
 });
 
 export const Route = createFileRoute("/compare")({
