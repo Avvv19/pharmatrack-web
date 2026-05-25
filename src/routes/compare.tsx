@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Search as SearchIcon, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpDown, ChevronRight, Home, Loader2, MapPin, Pill, Plus, Search as SearchIcon, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { TrustBadge } from "@/components/trust-badge";
 import { SaveAlertActions } from "@/components/save-alert-actions";
+import { pushRecentDrug } from "@/lib/recent-searches";
 import { formatPrice, getTrustTier } from "@/lib/trust";
 
 const searchSchema = z.object({
