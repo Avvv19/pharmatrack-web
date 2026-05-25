@@ -520,6 +520,10 @@ export type Database = {
           zip: string
         }[]
       }
+      rate_ai_explanation: {
+        Args: { p_id: string; p_rating: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
