@@ -1,9 +1,22 @@
 // Dispatcher: drains pending rows from public.email_outbox and sends via Resend.
+//
+// Hardening (production-grade):
+//   - BATCH_SIZE 20 per invocation (under Resend free-tier ~2 req/s ceiling).
+//   - SEND_DELAY_MS 600ms between Resend calls (~1.6 req/s sustained).
+//   - DEADLINE_MS 25s per invocation: stop pulling new rows once exceeded;
+//     remaining work picks up on the next 5-minute cron tick.
+//   - MAX_ATTEMPTS 3: after the 3rd failure, mark status='failed' permanently
+//     (no more retries) with last_error captured for review.
+//   - Structured JSON logging per send for observability.
+//
 // TODO: Swap FROM to "PharmaTrack Alerts <alerts@pharmatrack.com>" once a custom domain is verified.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
-// TODO: Swap FROM to "PharmaTrack Alerts <alerts@pharmatrack.com>" once a custom domain is verified.
 const FROM = "PharmaTrack Alerts <onboarding@resend.dev>";
+const BATCH_SIZE = 20;
+const SEND_DELAY_MS = 600;
+const DEADLINE_MS = 25_000;
+const MAX_ATTEMPTS = 3;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -83,11 +96,16 @@ function render(template: string, payload: Record<string, unknown>) {
   }
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  const startedAt = Date.now();
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -101,16 +119,16 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
-  // Pull pending rows (attempts < 3)
   const { data: rows, error: selErr } = await supabase
     .from("email_outbox")
     .select("id, to_email, to_name, template, payload, attempts")
     .eq("status", "pending")
-    .lt("attempts", 3)
+    .lt("attempts", MAX_ATTEMPTS)
     .order("created_at", { ascending: true })
-    .limit(50);
+    .limit(BATCH_SIZE);
 
   if (selErr) {
+    console.log(JSON.stringify({ event: "select_error", error: selErr.message }));
     return new Response(JSON.stringify({ error: selErr.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -118,12 +136,21 @@ Deno.serve(async (req) => {
   }
 
   const results: Array<{ id: string; status: string; resend_id?: string; error?: string }> = [];
+  let deadlineHit = false;
 
   for (const row of (rows ?? []) as OutboxRow[]) {
-    // Mark as sending + increment attempts
+    if (Date.now() - startedAt > DEADLINE_MS) {
+      deadlineHit = true;
+      console.log(JSON.stringify({ event: "deadline_reached", processed: results.length }));
+      break;
+    }
+
+    const newAttempts = row.attempts + 1;
+    const sendStartedAt = Date.now();
+
     await supabase
       .from("email_outbox")
-      .update({ status: "sending", attempts: row.attempts + 1 })
+      .update({ status: "sending", attempts: newAttempts })
       .eq("id", row.id);
 
     try {
@@ -136,7 +163,6 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          // TODO: Swap FROM to "PharmaTrack Alerts <alerts@pharmatrack.com>" once a custom domain is verified.
           from: FROM,
           to: [row.to_email],
           subject,
@@ -145,51 +171,94 @@ Deno.serve(async (req) => {
       });
 
       const respText = await resp.text();
+      const latencyMs = Date.now() - sendStartedAt;
 
       if (!resp.ok) {
+        // Permanent failure once we've hit MAX_ATTEMPTS, else retry next tick.
+        const terminal = newAttempts >= MAX_ATTEMPTS;
+        const errMsg = `${resp.status}: ${respText.slice(0, 500)}`;
+
         await supabase
           .from("email_outbox")
           .update({
-            status: "pending",
-            last_error: `${resp.status}: ${respText.slice(0, 500)}`,
+            status: terminal ? "failed" : "pending",
+            last_error: errMsg,
           })
           .eq("id", row.id);
-        results.push({ id: row.id, status: "retry", error: `${resp.status}` });
-        continue;
-      }
 
-      let resendId: string | undefined;
-      try {
-        const j = JSON.parse(respText);
-        resendId = j.id;
-      } catch {
-        // ignore
+        console.log(JSON.stringify({
+          outbox_id: row.id,
+          status: terminal ? "failed_terminal" : "retry",
+          attempts: newAttempts,
+          error: errMsg,
+          latency_ms: latencyMs,
+        }));
+
+        results.push({ id: row.id, status: terminal ? "failed" : "retry", error: errMsg });
+      } else {
+        let resendId: string | undefined;
+        try {
+          resendId = JSON.parse(respText).id;
+        } catch {
+          // ignore
+        }
+
+        await supabase
+          .from("email_outbox")
+          .update({
+            status: "sent",
+            sent_at: new Date().toISOString(),
+            resend_id: resendId ?? null,
+            last_error: null,
+          })
+          .eq("id", row.id);
+
+        console.log(JSON.stringify({
+          outbox_id: row.id,
+          status: "sent",
+          resend_id: resendId ?? null,
+          latency_ms: latencyMs,
+        }));
+
+        results.push({ id: row.id, status: "sent", resend_id: resendId });
       }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      const terminal = newAttempts >= MAX_ATTEMPTS;
 
       await supabase
         .from("email_outbox")
         .update({
-          status: "sent",
-          sent_at: new Date().toISOString(),
-          resend_id: resendId ?? null,
-          last_error: null,
+          status: terminal ? "failed" : "pending",
+          last_error: msg.slice(0, 500),
         })
         .eq("id", row.id);
 
-      console.log(`[dispatch-emails] sent ${row.id} -> ${row.to_email} (resend_id=${resendId})`);
-      results.push({ id: row.id, status: "sent", resend_id: resendId });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      await supabase
-        .from("email_outbox")
-        .update({ status: "pending", last_error: msg.slice(0, 500) })
-        .eq("id", row.id);
-      results.push({ id: row.id, status: "error", error: msg });
+      console.log(JSON.stringify({
+        outbox_id: row.id,
+        status: terminal ? "failed_terminal" : "error",
+        attempts: newAttempts,
+        error: msg,
+        latency_ms: Date.now() - sendStartedAt,
+      }));
+
+      results.push({ id: row.id, status: terminal ? "failed" : "error", error: msg });
     }
+
+    // Rate-limit pacing: stay safely under Resend's free-tier ~2 req/s.
+    await sleep(SEND_DELAY_MS);
   }
 
-  return new Response(JSON.stringify({ processed: results.length, results }), {
-    status: 200,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
+  return new Response(
+    JSON.stringify({
+      processed: results.length,
+      deadline_hit: deadlineHit,
+      duration_ms: Date.now() - startedAt,
+      results,
+    }),
+    {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    },
+  );
 });
