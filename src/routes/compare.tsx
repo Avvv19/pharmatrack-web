@@ -161,6 +161,55 @@ function ComparePage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
+      {/* Breadcrumb + back / search-more nav */}
+      <nav
+        aria-label="Breadcrumb"
+        className="border-b border-border/60 bg-background"
+      >
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3 text-xs">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Home className="h-3.5 w-3.5" />
+            Home
+          </Link>
+          <ChevronRight className="h-3 w-3 text-muted-foreground/60" />
+          <Link
+            to="/search"
+            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <SearchIcon className="h-3.5 w-3.5" />
+            Search
+          </Link>
+          <ChevronRight className="h-3 w-3 text-muted-foreground/60" />
+          <span className="truncate font-medium text-foreground">
+            {drug?.brand_name ?? drug?.generic_name ?? "Drug"}
+          </span>
+
+          <div className="ml-auto flex items-center gap-2">
+            <Link
+              to="/search"
+              search={{ zip: zip || undefined }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to search
+            </Link>
+            <Link
+              to="/search"
+              search={{ zip: zip || undefined }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3 text-xs font-medium text-background transition-opacity hover:opacity-90"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Search another drug
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+
+
       {/* Drug header */}
       <section className="border-b border-border/60 bg-secondary/30">
         <div className="mx-auto max-w-6xl px-6 py-10">
