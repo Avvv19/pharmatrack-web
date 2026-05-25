@@ -202,7 +202,7 @@ function ComparePage() {
               onBlur={(e) => {
                 const v = e.target.value.replace(/\D/g, "").slice(0, 5);
                 navigate({
-                  search: (prev) => ({ ...prev, zip: v || undefined }),
+                  search: (prev: Record<string, unknown>) => ({ ...prev, zip: v || undefined }),
                   replace: true,
                 });
               }}
@@ -214,7 +214,7 @@ function ComparePage() {
               value={String(radiusMiles)}
               onChange={(e) =>
                 navigate({
-                  search: (prev) => ({ ...prev, radius: Number(e.target.value) }),
+                  search: (prev: Record<string, unknown>) => ({ ...prev, radius: Number(e.target.value) }),
                   replace: true,
                 })
               }
