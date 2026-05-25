@@ -5,11 +5,11 @@ const columns = [
   {
     title: "Product",
     links: [
-      { label: "Drug search", href: "/" },
-      { label: "Price comparison", href: "/" },
-      { label: "Alerts", href: "/" },
-      { label: "Pharmacy console", href: "/" },
+      { label: "Drug search", href: "/search" },
+      { label: "Price comparison", href: "/compare" },
+      { label: "Pharmacy console", href: "/pharmacy" },
       { label: "Enterprise API", href: "/api" },
+      { label: "Pricing", href: "/pricing" },
     ],
   },
   {
@@ -17,17 +17,15 @@ const columns = [
     links: [
       { label: "About", href: "/about" },
       { label: "Security", href: "/security" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Contact", href: "/" },
+      { label: "Sign in", href: "/auth" },
     ],
   },
   {
     title: "Legal",
     links: [
-      { label: "Privacy", href: "/" },
-      { label: "Terms", href: "/" },
-      { label: "HIPAA notice", href: "/" },
-      { label: "DSAR request", href: "/" },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+      { label: "HIPAA notice", href: "/hipaa" },
     ],
   },
 ];
