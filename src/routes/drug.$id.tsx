@@ -5,6 +5,7 @@ import { ArrowRight, MapPin, Pill, ShieldCheck } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { TrustBadge } from "@/components/trust-badge";
+import { SaveAlertActions } from "@/components/save-alert-actions";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/trust";
 
@@ -100,14 +101,17 @@ function DrugDetailPage() {
                   {drug.manufacturer ? ` · ${drug.manufacturer}` : ""}
                 </p>
               </div>
-              <Link
-                to="/compare"
-                search={{ drug_id: id }}
-                className="group inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90"
-              >
-                Compare all pharmacies
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+              <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                <SaveAlertActions drugId={id} suggestedThreshold={stats?.avg} />
+                <Link
+                  to="/compare"
+                  search={{ drug_id: id }}
+                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                >
+                  Compare all pharmacies
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </div>
             </div>
 
             {/* Stats */}

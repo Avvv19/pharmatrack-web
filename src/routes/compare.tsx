@@ -7,11 +7,13 @@ import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Sparkles } from "lucide
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { TrustBadge } from "@/components/trust-badge";
+import { SaveAlertActions } from "@/components/save-alert-actions";
 import { formatPrice, getTrustTier } from "@/lib/trust";
 
 const searchSchema = z.object({
   drug_id: z.string().uuid().optional(),
   zip: z.string().optional(),
+  radius: z.coerce.number().min(5).max(250).optional(),
 });
 
 export const Route = createFileRoute("/compare")({
@@ -28,7 +30,9 @@ export const Route = createFileRoute("/compare")({
 type SortKey = "price" | "trust" | "pharmacy";
 
 function ComparePage() {
-  const { drug_id, zip } = Route.useSearch();
+  const { drug_id, zip, radius } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const radiusMiles = radius ?? 25;
   const [sort, setSort] = useState<SortKey>("price");
   const [explainOpen, setExplainOpen] = useState(false);
 
@@ -43,10 +47,40 @@ function ComparePage() {
     enabled: !!drug_id,
   });
 
+  // When a ZIP is set, use the radius RPC. Otherwise list all verified prices.
+  const useRadius = !!zip && /^\d{5}$/.test(zip);
+
   const { data: rows, isLoading } = useQuery({
-    queryKey: ["prices", drug_id],
+    queryKey: ["prices", drug_id, useRadius ? zip : null, useRadius ? radiusMiles : null],
     queryFn: async () => {
       if (!drug_id) return [];
+      if (useRadius) {
+        const { data, error } = await supabase.rpc("prices_near_zip", {
+          p_drug_id: drug_id,
+          p_zip: zip!,
+          p_radius_miles: radiusMiles,
+        });
+        if (error) throw error;
+        return (data ?? []).map((r) => ({
+          id: r.price_id,
+          price_cash: r.price_cash,
+          price_insurance: r.price_insurance,
+          price_coupon: r.price_coupon,
+          trust_score: r.trust_score,
+          reported_at: r.reported_at,
+          verified: r.verified,
+          distance_miles: Number(r.distance_miles ?? 0),
+          pharmacies: {
+            id: r.pharmacy_id,
+            name: r.pharmacy_name,
+            chain_name: r.chain_name,
+            city: r.city,
+            state: r.state,
+            zip: r.zip,
+            address: null,
+          },
+        }));
+      }
       const { data, error } = await supabase
         .from("prices")
         .select(`
@@ -57,7 +91,7 @@ function ComparePage() {
         .order("price_cash", { ascending: true })
         .limit(50);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map((r) => ({ ...r, distance_miles: null as number | null }));
     },
     enabled: !!drug_id,
   });
@@ -144,6 +178,9 @@ function ComparePage() {
                   )}
                 </p>
               )}
+              <div className="mt-5">
+                <SaveAlertActions drugId={drug_id} suggestedThreshold={median ?? undefined} />
+              </div>
             </div>
 
             <div className="flex flex-wrap items-end gap-8">
@@ -152,6 +189,49 @@ function ComparePage() {
               <Stat label="Verified results" value={String(sortedRows.length)} />
               {zip && <Stat label="ZIP" value={zip} mono />}
             </div>
+          </div>
+
+          {/* Geo radius controls */}
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Search near
+            </span>
+            <input
+              key={zip ?? "no-zip"}
+              defaultValue={zip ?? ""}
+              onBlur={(e) => {
+                const v = e.target.value.replace(/\D/g, "").slice(0, 5);
+                navigate({
+                  search: (prev: Record<string, unknown>) => ({ ...prev, zip: v || undefined }),
+                  replace: true,
+                });
+              }}
+              placeholder="ZIP"
+              className="h-9 w-24 rounded-lg border border-border bg-background px-3 font-mono text-sm tracking-wider outline-none focus:border-accent"
+            />
+            <span className="text-xs text-muted-foreground">within</span>
+            <select
+              value={String(radiusMiles)}
+              onChange={(e) =>
+                navigate({
+                  search: (prev: Record<string, unknown>) => ({ ...prev, radius: Number(e.target.value) }),
+                  replace: true,
+                })
+              }
+              className="h-9 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
+            >
+              {[5, 10, 25, 50, 100, 250].map((m) => (
+                <option key={m} value={m}>
+                  {m} mi
+                </option>
+              ))}
+            </select>
+            {useRadius && (
+              <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="h-3 w-3" />
+                Geo radius active
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -212,6 +292,11 @@ function ComparePage() {
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                           <MapPin className="h-3 w-3" />
                           {r.pharmacies?.city}, {r.pharmacies?.state} {r.pharmacies?.zip}
+                          {typeof r.distance_miles === "number" && (
+                            <span className="ml-1 font-mono text-[10px] text-accent">
+                              · {r.distance_miles.toFixed(1)} mi
+                            </span>
+                          )}
                         </div>
                       </div>
                       <div className="col-span-4">

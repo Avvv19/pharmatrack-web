@@ -352,6 +352,25 @@ export type Database = {
         }
         Returns: boolean
       }
+      prices_near_zip: {
+        Args: { p_drug_id: string; p_radius_miles?: number; p_zip: string }
+        Returns: {
+          chain_name: string
+          city: string
+          distance_miles: number
+          pharmacy_id: string
+          pharmacy_name: string
+          price_cash: number
+          price_coupon: number
+          price_id: string
+          price_insurance: number
+          reported_at: string
+          state: string
+          trust_score: number
+          verified: boolean
+          zip: string
+        }[]
+      }
     }
     Enums: {
       app_role:
