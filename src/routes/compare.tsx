@@ -178,6 +178,9 @@ function ComparePage() {
                   )}
                 </p>
               )}
+              <div className="mt-5">
+                <SaveAlertActions drugId={drug_id} suggestedThreshold={median ?? undefined} />
+              </div>
             </div>
 
             <div className="flex flex-wrap items-end gap-8">
@@ -186,6 +189,49 @@ function ComparePage() {
               <Stat label="Verified results" value={String(sortedRows.length)} />
               {zip && <Stat label="ZIP" value={zip} mono />}
             </div>
+          </div>
+
+          {/* Geo radius controls */}
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Search near
+            </span>
+            <input
+              key={zip ?? "no-zip"}
+              defaultValue={zip ?? ""}
+              onBlur={(e) => {
+                const v = e.target.value.replace(/\D/g, "").slice(0, 5);
+                navigate({
+                  search: (prev) => ({ ...prev, zip: v || undefined }),
+                  replace: true,
+                });
+              }}
+              placeholder="ZIP"
+              className="h-9 w-24 rounded-lg border border-border bg-background px-3 font-mono text-sm tracking-wider outline-none focus:border-accent"
+            />
+            <span className="text-xs text-muted-foreground">within</span>
+            <select
+              value={String(radiusMiles)}
+              onChange={(e) =>
+                navigate({
+                  search: (prev) => ({ ...prev, radius: Number(e.target.value) }),
+                  replace: true,
+                })
+              }
+              className="h-9 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
+            >
+              {[5, 10, 25, 50, 100, 250].map((m) => (
+                <option key={m} value={m}>
+                  {m} mi
+                </option>
+              ))}
+            </select>
+            {useRadius && (
+              <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="h-3 w-3" />
+                Geo radius active
+              </span>
+            )}
           </div>
         </div>
       </section>
