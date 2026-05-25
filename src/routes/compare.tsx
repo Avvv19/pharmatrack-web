@@ -304,16 +304,33 @@ function ComparePage() {
                 <p className="mt-1 text-xs text-muted-foreground">{(rowsError as Error).message}</p>
               </div>
             ) : sortedRows.length === 0 ? (
-              <div className="p-12 text-center text-sm text-muted-foreground">
+              <div className="flex flex-col items-center gap-4 p-12 text-center text-sm text-muted-foreground">
                 {useRadius ? (
                   <>
-                    No verified pharmacies within <span className="font-mono text-foreground">{radiusMiles} mi</span> of{" "}
-                    <span className="font-mono text-foreground">{zip}</span>. Try widening the radius or clearing the ZIP.
+                    <p>
+                      No verified pharmacies within{" "}
+                      <span className="font-mono text-foreground">{radiusMiles} mi</span> of{" "}
+                      <span className="font-mono text-foreground">{zip}</span>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setZipDraft("");
+                        navigate({
+                          search: (prev: Record<string, unknown>) => ({ ...prev, zip: undefined }),
+                          replace: true,
+                        });
+                      }}
+                      className="inline-flex h-9 items-center rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90"
+                    >
+                      Show all verified pharmacies
+                    </button>
                   </>
                 ) : (
                   "No trustworthy prices available yet."
                 )}
               </div>
+
 
             ) : (
               <div className="divide-y divide-border/60">
