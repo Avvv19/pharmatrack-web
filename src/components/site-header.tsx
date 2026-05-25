@@ -17,9 +17,9 @@ import {
 
 const navItems = [
   { to: "/search", label: "Search" },
+  { to: "/upload-prescription", label: "Upload Rx" },
+  { to: "/formulary", label: "Formulary" },
   { to: "/pricing", label: "Pricing" },
-  { to: "/security", label: "Security" },
-  { to: "/api", label: "API" },
   { to: "/about", label: "About" },
 ] as const;
 
