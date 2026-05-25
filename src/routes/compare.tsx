@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Search as SearchIcon, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { TrustBadge } from "@/components/trust-badge";
@@ -206,15 +206,13 @@ function ComparePage() {
                 maxLength={5}
                 value={zipDraft}
                 onChange={(e) => setZipDraft(e.target.value.replace(/\D/g, "").slice(0, 5))}
-                onBlur={() => {
-                  if (!zipDraftValid) return;
-                  navigate({
-                    search: (prev: Record<string, unknown>) => ({ ...prev, zip: zipDraft || undefined }),
-                    replace: true,
-                  });
-                }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                  if (e.key === "Enter" && zipDraftValid && zipDraft.length === 5) {
+                    navigate({
+                      search: (prev: Record<string, unknown>) => ({ ...prev, zip: zipDraft }),
+                      replace: true,
+                    });
+                  }
                 }}
                 placeholder="ZIP"
                 aria-invalid={!zipDraftValid}
@@ -240,6 +238,30 @@ function ComparePage() {
                   </option>
                 ))}
               </select>
+              <button
+                type="button"
+                disabled={!zipDraftValid || zipDraft.length !== 5 || (isLoading && useRadius && zip === zipDraft)}
+                onClick={() => {
+                  if (!zipDraftValid || zipDraft.length !== 5) return;
+                  navigate({
+                    search: (prev: Record<string, unknown>) => ({ ...prev, zip: zipDraft }),
+                    replace: true,
+                  });
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isLoading && useRadius && zip === zipDraft ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Searching…
+                  </>
+                ) : (
+                  <>
+                    <SearchIcon className="h-3.5 w-3.5" />
+                    Search
+                  </>
+                )}
+              </button>
               {zip && (
                 <button
                   type="button"
@@ -258,14 +280,19 @@ function ComparePage() {
               {useRadius && (
                 <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <MapPin className="h-3 w-3" />
-                  Geo radius active
+                  Geo radius active · {sortedRows.length} result{sortedRows.length === 1 ? "" : "s"}
                 </span>
               )}
             </div>
             {!zipDraftValid && (
               <p className="mt-2 text-xs text-destructive">Enter a 5-digit ZIP (e.g. 94114).</p>
             )}
+            <p className="mt-2 text-xs text-muted-foreground">
+              Coverage: 150+ pharmacies across major US metros. Try ZIPs like 10001 (NYC), 90017 (LA), 60601 (Chicago), 77098 (Houston), 30308 (Atlanta).
+            </p>
           </div>
+
+
 
         </div>
       </section>
