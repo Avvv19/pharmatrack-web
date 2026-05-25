@@ -13,28 +13,29 @@ import {
   Stethoscope,
   TrendingDown,
   Users,
+  Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PharmaTrack AI — The Bloomberg Terminal for Drug Pricing" },
+      { title: "PharmaTrack AI — The cost of care, unmasked." },
       {
         name: "description",
         content:
-          "Compare real US drug prices across pharmacies in real time. Trust-scored data, AI-explained pricing, HIPAA-native compliance.",
+          "Deterministic visibility into every major pharmacy chain, with AI logic grounded in verified PBM contracts. HIPAA-native from day one.",
       },
       {
         property: "og:title",
-        content: "PharmaTrack AI — The Bloomberg Terminal for Drug Pricing",
+        content: "PharmaTrack AI — The cost of care, unmasked.",
       },
       {
         property: "og:description",
         content:
-          "Real-time pharmaceutical pricing intelligence for patients, pharmacies, and health systems.",
+          "Stop navigating the PBM black box. Real-time pharmaceutical pricing intelligence for patients, pharmacies, and health systems.",
       },
     ],
   }),
@@ -75,155 +76,165 @@ function Hero() {
       <div className="absolute inset-0 bg-grid opacity-[0.35] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,black,transparent)]" />
       <div className="absolute inset-0 bg-radial-fade" />
 
-      <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-20 md:pt-28">
-        <motion.div
-          variants={fade}
-          initial="hidden"
-          animate="show"
-          custom={0}
-          className="mx-auto flex max-w-fit items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground backdrop-blur"
-        >
-          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-success" />
-          <span>Live across 50 states · 67,000+ pharmacies indexed</span>
-        </motion.div>
+      <div className="relative mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-20 text-center md:pt-28">
+        {/* Eyebrow */}
+        <div className="inline-flex animate-fade-in items-center gap-2 rounded-full border border-accent/20 bg-accent/[0.08] px-3 py-1">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+          </span>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
+            Live Intelligence Stream
+          </span>
+        </div>
 
-        <motion.h1
-          variants={fade}
-          initial="hidden"
-          animate="show"
-          custom={1}
-          className="mx-auto mt-8 max-w-5xl text-balance text-center text-5xl font-light leading-[1.05] tracking-tight md:text-7xl"
+        {/* Headline */}
+        <h1
+          className="mt-8 max-w-4xl animate-fade-in text-balance text-5xl font-medium leading-[1.05] tracking-tight text-foreground md:text-7xl"
+          style={{ fontFamily: "var(--font-display)", animationDelay: "60ms" }}
         >
-          The <em className="font-normal italic text-accent">Bloomberg Terminal</em>
-          <br />
-          for drug pricing.
-        </motion.h1>
+          The cost of care,{" "}
+          <em className="font-light italic text-accent">unmasked.</em>
+        </h1>
 
-        <motion.p
-          variants={fade}
-          initial="hidden"
-          animate="show"
-          custom={2}
-          className="mx-auto mt-6 max-w-2xl text-balance text-center text-base leading-relaxed text-muted-foreground md:text-lg"
+        {/* Sub */}
+        <p
+          className="mt-6 max-w-2xl animate-fade-in text-balance text-base leading-relaxed text-muted-foreground md:text-xl"
+          style={{ animationDelay: "120ms" }}
         >
-          Deterministic price comparison across every major pharmacy chain. AI
-          explanations grounded in real PBM contracts. HIPAA-native from day one —
-          not bolted on later.
-        </motion.p>
+          Stop navigating the PBM black box. PharmaTrack delivers deterministic
+          visibility into every major pharmacy chain — with AI logic grounded in
+          verified contracts. HIPAA-native from day one.
+        </p>
 
-        <motion.div
-          variants={fade}
-          initial="hidden"
-          animate="show"
-          custom={3}
-          className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
+        {/* CTAs */}
+        <div
+          className="mt-10 flex animate-fade-in flex-col items-center justify-center gap-3 sm:flex-row"
+          style={{ animationDelay: "180ms" }}
         >
           <Link
-            to="/"
+            to="/search"
             className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
-            Compare prices free
+            Access the terminal
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <Link
-            to="/"
+            to="/pricing"
             className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
           >
-            For pharmacies
+            View pricing
             <ArrowUpRight className="h-4 w-4" />
           </Link>
-        </motion.div>
+        </div>
 
-        {/* Demo card */}
-        <motion.div
-          variants={fade}
-          initial="hidden"
-          animate="show"
-          custom={4}
-          className="mx-auto mt-20 max-w-4xl"
+        {/* Live demo card */}
+        <div
+          className="mt-20 w-full max-w-4xl animate-fade-in"
+          style={{ animationDelay: "260ms" }}
         >
           <DemoCard />
-        </motion.div>
+        </div>
       </div>
     </section>
   );
 }
 
+type PharmacyRow = {
+  pharmacy: string;
+  basePrice: number;
+  variance?: string;
+  isLowest?: boolean;
+  staleness: string;
+};
+
 function DemoCard() {
-  const rows = [
-    {
-      pharmacy: "Costco Pharmacy",
-      distance: "1.2 mi",
-      price: "$12.40",
-      change: "-38%",
-      trust: { score: 0.92, label: "Highly Trusted", color: "success" as const },
-    },
-    {
-      pharmacy: "Walmart",
-      distance: "2.8 mi",
-      price: "$18.99",
-      change: "-12%",
-      trust: { score: 0.84, label: "Highly Trusted", color: "success" as const },
-    },
-    {
-      pharmacy: "Walgreens",
-      distance: "0.6 mi",
-      price: "$48.22",
-      change: "+4%",
-      trust: { score: 0.71, label: "Verified", color: "accent" as const },
-    },
-    {
-      pharmacy: "CVS Pharmacy",
-      distance: "0.9 mi",
-      price: "$54.80",
-      change: "+9%",
-      trust: { score: 0.62, label: "Verified", color: "accent" as const },
-    },
+  const baseRows: PharmacyRow[] = [
+    { pharmacy: "Costco", basePrice: 8.42, isLowest: true, staleness: "2m ago" },
+    { pharmacy: "Walmart", basePrice: 12.9, staleness: "14m ago" },
+    { pharmacy: "Walgreens", basePrice: 48.15, variance: "Contract variance", staleness: "Real-time" },
+    { pharmacy: "CVS Health", basePrice: 52.04, staleness: "1h ago" },
   ];
 
+  // Kinetic refresh countdown — gives the "live" feel without faking data jumps.
+  const [secs, setSecs] = useState(4);
+  useEffect(() => {
+    const t = setInterval(() => setSecs((s) => (s === 0 ? 4 : s - 1)), 1000);
+    return () => clearInterval(t);
+  }, []);
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-foreground/[0.04]">
-      <div className="flex items-center justify-between border-b border-border/80 bg-secondary/50 px-5 py-3">
-        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-          <Pill className="h-3.5 w-3.5" />
-          Atorvastatin 20mg · 30 tablets · ZIP 94110
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <span className="inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-success" />
-          <span className="font-mono">live</span>
-        </div>
-      </div>
-      <div className="divide-y divide-border/60">
-        {rows.map((row, i) => (
-          <div
-            key={row.pharmacy}
-            className="grid grid-cols-12 items-center gap-4 px-5 py-4 transition-colors hover:bg-secondary/40"
-          >
-            <div className="col-span-5 md:col-span-4">
-              <div className="text-sm font-medium text-foreground">{row.pharmacy}</div>
-              <div className="text-xs text-muted-foreground">{row.distance}</div>
-            </div>
-            <div className="col-span-4 md:col-span-4">
-              <TrustBadge label={row.trust.label} color={row.trust.color} score={row.trust.score} />
-            </div>
-            <div className="col-span-3 md:col-span-4 text-right">
-              <div
-                className={`font-mono text-base font-medium tabular-nums ${
-                  i === 0 ? "text-success" : "text-foreground"
-                }`}
-              >
-                {row.price}
-              </div>
-              <div
-                className={`text-xs tabular-nums ${
-                  row.change.startsWith("-") ? "text-success" : "text-muted-foreground"
-                }`}
-              >
-                {row.change} 90d
-              </div>
-            </div>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card text-left shadow-2xl shadow-foreground/[0.06]">
+      {/* Terminal header */}
+      <div className="flex items-center justify-between border-b border-border/80 bg-secondary/60 px-6 py-3">
+        <div className="flex items-center gap-4">
+          <div className="flex gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
+            <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
+            <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
           </div>
-        ))}
+          <span className="h-4 w-px bg-border" />
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            Query: Atorvastatin 20mg
+          </span>
+        </div>
+        <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-accent">
+          REFRESHING IN 0{secs}s
+        </span>
+      </div>
+
+      {/* Pharmacy grid */}
+      <div className="p-6 md:p-8">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {baseRows.map((row) => (
+            <div
+              key={row.pharmacy}
+              className="group rounded-xl border border-border/70 bg-secondary/30 p-4 transition-colors hover:border-accent/30"
+            >
+              <div className="mb-3 flex items-start justify-between">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {row.pharmacy}
+                </span>
+                {row.isLowest && (
+                  <span className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-success">
+                    Lowest
+                  </span>
+                )}
+              </div>
+              <div className="mb-1 font-mono text-2xl font-bold tabular-nums text-foreground transition-colors group-hover:text-accent md:text-3xl">
+                ${row.basePrice.toFixed(2)}
+              </div>
+              <div
+                className={`font-mono text-[10px] ${
+                  row.variance
+                    ? "italic text-danger underline decoration-danger/30 underline-offset-2"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {row.variance ?? `Updated ${row.staleness}`}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* AI Context Bar */}
+        <div className="mt-8 flex flex-col items-start gap-4 rounded-xl bg-accent p-4 text-accent-foreground md:flex-row md:items-center">
+          <div className="rounded-lg bg-white/15 p-2">
+            <Zap className="h-5 w-5" strokeWidth={2.25} />
+          </div>
+          <p className="flex-1 text-sm leading-snug">
+            <span className="font-semibold">AI Insight:</span> 84% variance
+            detected. Walgreens pricing likely reflects unapplied PBM rebates for
+            Group B plans.{" "}
+            <span className="opacity-80">Recommended action: contract audit.</span>
+          </p>
+          <button
+            type="button"
+            className="ml-auto whitespace-nowrap rounded-lg border border-white/30 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors hover:bg-white/10"
+          >
+            View source
+          </button>
+        </div>
       </div>
     </div>
   );
