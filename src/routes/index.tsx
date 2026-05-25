@@ -83,28 +83,25 @@ function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
-            Live Intelligence Stream
+          <span className="text-micro text-accent">
+            Verified Pricing Intelligence
           </span>
         </div>
 
         {/* Headline */}
         <h1
-          className="mt-8 max-w-4xl animate-fade-in text-balance text-5xl font-medium leading-[1.05] tracking-tight text-foreground md:text-7xl"
-          style={{ fontFamily: "var(--font-display)", animationDelay: "60ms" }}
+          className="text-display mt-8 max-w-4xl animate-fade-in text-balance text-foreground"
+          style={{ animationDelay: "60ms" }}
         >
-          The cost of care,{" "}
-          <em className="font-light italic text-accent">unmasked.</em>
+          Pharmaceutical pricing, <em className="font-light italic text-accent">deterministic</em>.
         </h1>
 
         {/* Sub */}
         <p
-          className="mt-6 max-w-2xl animate-fade-in text-balance text-base leading-relaxed text-muted-foreground md:text-xl"
+          className="text-body-lg mt-6 max-w-2xl animate-fade-in text-pretty text-muted-foreground"
           style={{ animationDelay: "120ms" }}
         >
-          Stop navigating the PBM black box. PharmaTrack delivers deterministic
-          visibility into every major pharmacy chain — with AI logic grounded in
-          verified contracts. HIPAA-native from day one.
+          Real-time cash, insurance, and contract prices across every major US pharmacy chain — each result trust-scored, time-stamped, and grounded in verified PBM data. HIPAA-native. No coupons, no guesswork.
         </p>
 
         {/* CTAs */}
@@ -114,19 +111,20 @@ function Hero() {
         >
           <Link
             to="/search"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-all duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] elevate-sm hover:elevate-md hover:opacity-95"
           >
-            Access the terminal
+            Open the terminal
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <Link
             to="/pricing"
             className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
           >
-            View pricing
+            Review plans
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
+
 
         {/* Live demo card */}
         <div
