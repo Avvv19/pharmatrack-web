@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Search, User as UserIcon } from "lucide-react";
+import { LogOut, Menu, Search, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ThemeToggle } from "./theme-toggle";
 import { Logo } from "./logo";
 import { useAuth } from "@/hooks/use-auth";
+import { useRoles } from "@/hooks/use-role";
 import { supabase } from "@/integrations/supabase/client";
 import {
   DropdownMenu,
@@ -20,11 +21,16 @@ const navItems = [
   { to: "/security", label: "Security" },
   { to: "/api", label: "API" },
   { to: "/about", label: "About" },
-];
+] as const;
 
 export function SiteHeader() {
   const { user, loading } = useAuth();
+  const { has, isAdmin } = useRoles();
   const navigate = useNavigate();
+
+  const canPharmacy = has("pharmacy_admin") || isAdmin;
+  const canEnterprise = has("enterprise") || isAdmin;
+  const canAdmin = isAdmin || has("compliance_officer");
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -63,6 +69,26 @@ export function SiteHeader() {
           </Link>
           <ThemeToggle />
 
+          {/* Mobile nav menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open menu"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:hidden"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 md:hidden">
+              {navItems.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to}>{item.label}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           {loading ? null : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -87,15 +113,21 @@ export function SiteHeader() {
                 <DropdownMenuItem asChild>
                   <Link to="/dashboard">Patient dashboard</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/pharmacy">Pharmacy console</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/enterprise">Enterprise portal</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/admin">Admin · Compliance</Link>
-                </DropdownMenuItem>
+                {canPharmacy && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/pharmacy">Pharmacy console</Link>
+                  </DropdownMenuItem>
+                )}
+                {canEnterprise && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/enterprise">Enterprise portal</Link>
+                  </DropdownMenuItem>
+                )}
+                {canAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin">Admin · Compliance</Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link to="/search">Search drugs</Link>
