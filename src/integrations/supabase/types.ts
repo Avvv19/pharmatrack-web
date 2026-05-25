@@ -140,6 +140,48 @@ export type Database = {
         }
         Relationships: []
       }
+      email_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          id: string
+          last_error: string | null
+          payload: Json
+          resend_id: string | null
+          sent_at: string | null
+          status: string
+          template: string
+          to_email: string
+          to_name: string | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          payload?: Json
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          template: string
+          to_email: string
+          to_name?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          payload?: Json
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          template?: string
+          to_email?: string
+          to_name?: string | null
+        }
+        Relationships: []
+      }
       pharmacies: {
         Row: {
           address: string | null
@@ -345,6 +387,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_price_alerts: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
