@@ -83,28 +83,25 @@ function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
-            Live Intelligence Stream
+          <span className="text-micro text-accent">
+            Verified Pricing Intelligence
           </span>
         </div>
 
         {/* Headline */}
         <h1
-          className="mt-8 max-w-4xl animate-fade-in text-balance text-5xl font-medium leading-[1.05] tracking-tight text-foreground md:text-7xl"
-          style={{ fontFamily: "var(--font-display)", animationDelay: "60ms" }}
+          className="text-display mt-8 max-w-4xl animate-fade-in text-balance text-foreground"
+          style={{ animationDelay: "60ms" }}
         >
-          The cost of care,{" "}
-          <em className="font-light italic text-accent">unmasked.</em>
+          Pharmaceutical pricing, <em className="font-light italic text-accent">deterministic</em>.
         </h1>
 
         {/* Sub */}
         <p
-          className="mt-6 max-w-2xl animate-fade-in text-balance text-base leading-relaxed text-muted-foreground md:text-xl"
+          className="text-body-lg mt-6 max-w-2xl animate-fade-in text-pretty text-muted-foreground"
           style={{ animationDelay: "120ms" }}
         >
-          Stop navigating the PBM black box. PharmaTrack delivers deterministic
-          visibility into every major pharmacy chain — with AI logic grounded in
-          verified contracts. HIPAA-native from day one.
+          Real-time cash, insurance, and contract prices across every major US pharmacy chain — each result trust-scored, time-stamped, and grounded in verified PBM data. HIPAA-native. No coupons, no guesswork.
         </p>
 
         {/* CTAs */}
@@ -114,19 +111,20 @@ function Hero() {
         >
           <Link
             to="/search"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-all duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] elevate-sm hover:elevate-md hover:opacity-95"
           >
-            Access the terminal
+            Open the terminal
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <Link
             to="/pricing"
             className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
           >
-            View pricing
+            Review plans
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
+
 
         {/* Live demo card */}
         <div
@@ -285,14 +283,11 @@ function StatsStrip() {
             viewport={{ once: true, margin: "-80px" }}
             custom={i}
           >
-            <div
-              className="text-4xl font-light tracking-tight text-foreground md:text-5xl"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <div className="text-h2 text-foreground" style={{ fontWeight: 300 }}>
               {s.value}
             </div>
             <div className="mt-2 text-sm font-medium text-foreground">{s.label}</div>
-            <div className="text-xs text-muted-foreground">{s.sub}</div>
+            <div className="text-micro text-muted-foreground" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{s.sub}</div>
           </motion.div>
         ))}
       </div>
@@ -305,36 +300,36 @@ function TierSection() {
   const tiers = [
     {
       icon: Users,
-      tag: "For patients",
-      title: "Never overpay at the pharmacy again.",
+      tag: "Patients",
+      title: "Pay the lowest verified price — every refill.",
       bullets: [
-        "Compare cash, insurance, and coupon prices side-by-side",
-        "Get alerts when your prescription drops below your threshold",
-        "AI explains why one pharmacy is $48 and another is $12",
+        "Side-by-side cash, insurance, and coupon comparisons",
+        "Threshold alerts when your prescription drops in price",
+        "Plain-English breakdowns of why prices vary by pharmacy",
       ],
-      cta: "Start saving",
+      cta: "Compare a prescription",
     },
     {
       icon: Building2,
-      tag: "For pharmacies",
-      title: "Win the 3-mile radius around your store.",
+      tag: "Pharmacies",
+      title: "Defend your radius with live competitive intelligence.",
       bullets: [
-        "Live competitor pricing for your top 50 SKUs",
-        "Demand forecasts and recommended price adjustments",
-        "Margin analytics with PBM spread visibility",
+        "Hourly competitor pricing on your top-50 SKUs",
+        "Demand signals and margin-aware repricing recommendations",
+        "Visibility into PBM spread and reimbursement variance",
       ],
-      cta: "See the console",
+      cta: "Tour the operator console",
     },
     {
       icon: Stethoscope,
-      tag: "For employers & payers",
-      title: "Audit your PBM. Find the spread.",
+      tag: "Employers & payers",
+      title: "Quantify PBM spread. Recover the difference.",
       bullets: [
-        "Upload claims, get a contracted-vs-market spread report",
-        "Therapeutic substitution opportunities with citation trails",
-        "Enterprise API with SOC 2 controls and BAA",
+        "Claims-vs-market spread analysis with full citation chain",
+        "Therapeutic substitution opportunities, ranked by impact",
+        "Enterprise API, SOC 2 controls, executable BAA on file",
       ],
-      cta: "Talk to sales",
+      cta: "Request an audit briefing",
     },
   ];
 
@@ -348,12 +343,11 @@ function TierSection() {
           viewport={{ once: true, margin: "-80px" }}
           className="mx-auto max-w-2xl text-center"
         >
-          <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
+          <span className="text-micro text-accent">
             Three sides of the same market
           </span>
-          <h2 className="mt-4 text-balance text-4xl font-light leading-tight tracking-tight md:text-5xl">
-            Built for everyone hurt by{" "}
-            <em className="italic text-accent">opaque drug pricing</em>.
+          <h2 className="text-h2 mt-4 text-balance text-foreground">
+            Built for every stakeholder exposed to <em className="italic text-accent">opaque drug pricing</em>.
           </h2>
         </motion.div>
 
@@ -452,11 +446,11 @@ function SocialProof() {
     <section className="border-b border-border/60">
       <div className="mx-auto max-w-7xl px-6 py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
-            Trusted by operators
+          <span className="text-micro text-accent">
+            Operator-validated
           </span>
-          <h2 className="mt-4 text-balance text-4xl font-light tracking-tight md:text-5xl">
-            What people are saying.
+          <h2 className="text-h2 mt-4 text-balance">
+            Evidence from the front line.
           </h2>
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
@@ -516,14 +510,14 @@ function FAQ() {
     <section className="border-b border-border/60 bg-secondary/30">
       <div className="mx-auto grid max-w-7xl gap-16 px-6 py-24 md:grid-cols-[1fr_1.4fr]">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
-            Frequently asked
+          <span className="text-micro text-accent">
+            Common questions
           </span>
-          <h2 className="mt-4 text-balance text-4xl font-light leading-tight tracking-tight md:text-5xl">
+          <h2 className="text-h2 mt-4 text-balance">
             Answers, with sources.
           </h2>
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            More questions? Reach our team — we typically reply within a business day.
+          <p className="text-body mt-5 max-w-sm text-muted-foreground">
+            Need a deeper review? Our clinical and engineering teams respond within one business day.
           </p>
         </div>
         <div className="divide-y divide-border border-y border-border">
@@ -565,27 +559,25 @@ function CTASection() {
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-[0.3] [mask-image:radial-gradient(ellipse_50%_70%_at_50%_50%,black,transparent)]" />
       <div className="relative mx-auto max-w-4xl px-6 py-28 text-center">
-        <h2 className="text-balance text-5xl font-light leading-[1.05] tracking-tight md:text-6xl">
-          Stop guessing what your <em className="italic text-accent">prescription</em>{" "}
-          should cost.
+        <h2 className="text-display text-balance">
+          Stop estimating prescription costs. <em className="italic text-accent">Verify</em> them.
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-          Free to compare. Free to set alerts. Pro unlocks unlimited tracking, AI
-          explanations, and the savings dashboard.
+        <p className="text-body-lg mx-auto mt-6 max-w-xl text-muted-foreground">
+          Free for unlimited comparisons and alerts. Pro adds claims analytics, AI explanations with full citations, and the enterprise API.
         </p>
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            to="/"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-7 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            to="/auth"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-7 text-sm font-medium text-background transition-all duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] elevate-sm hover:elevate-md hover:opacity-95"
           >
-            Get started free
+            Create a free account
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <Link
             to="/pricing"
             className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-7 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
           >
-            View pricing
+            Compare plans
           </Link>
         </div>
       </div>
