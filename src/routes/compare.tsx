@@ -10,7 +10,6 @@ import { TrustBadge } from "@/components/trust-badge";
 import { SaveAlertActions } from "@/components/save-alert-actions";
 import { pushRecentDrug } from "@/lib/recent-searches";
 import { formatPrice, getTrustTier } from "@/lib/trust";
-import { formatPrice, getTrustTier } from "@/lib/trust";
 
 const searchSchema = z.object({
   drug_id: z.string().uuid().optional(),
