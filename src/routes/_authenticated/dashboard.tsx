@@ -214,6 +214,8 @@ function Workspace({ to, title, desc, accent }: { to: string; title: string; des
     </Link>
   );
 }
+
+function StatCard({
   icon: Icon,
   label,
   value,
