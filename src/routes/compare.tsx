@@ -637,68 +637,148 @@ function SortButton({
   );
 }
 
-type CheapestRow =
-  | { price_cash: number | null; pharmacies?: { name?: string | null } | null }
-  | undefined;
+type PriceRow = {
+  id: string;
+  price_cash: number | null;
+  pharmacies: { id: string; name: string | null } | null;
+};
 
-function ExplainResult({ drugId, cheapest }: { drugId: string; cheapest: CheapestRow }) {
-  const { data, isLoading } = useQuery({
-    queryKey: ["ai-explain", drugId],
+type ExplainPayload = {
+  explanation: string;
+  citations: { type: "data_point" | "industry_pattern"; text: string }[];
+  confidence: "high" | "medium" | "low";
+  cached: boolean;
+  model_used: string;
+  trace_id: string | null;
+};
+
+function ExplainResult({ drugId, rows }: { drugId: string; rows: PriceRow[] }) {
+  // Cheapest vs most expensive — clearest spread story.
+  const withPrice = rows.filter((r) => r.price_cash != null && r.pharmacies?.id);
+  const sorted = [...withPrice].sort(
+    (a, b) => Number(a.price_cash) - Number(b.price_cash),
+  );
+  const a = sorted[0];
+  const b = sorted[sorted.length - 1];
+  const aId = a?.pharmacies?.id;
+  const bId = b?.pharmacies?.id;
+  const canRun = !!(aId && bId && aId !== bId);
+
+  const [rating, setRating] = useState<"helpful" | "unhelpful" | null>(null);
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["ai-explain-diff", drugId, aId, bId],
+    enabled: canRun,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const res = await fetch("/api/public/ai/explain-price", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          drug_id: drugId,
-          best_price: cheapest?.price_cash ?? null,
-          best_pharmacy: cheapest?.pharmacies?.name ?? null,
-        }),
-      });
-      if (!res.ok) throw new Error("Failed to load explanation");
-      return res.json() as Promise<{
-        summary: string;
-        drivers: string[];
-        citations: { source: string; date: string }[];
-        confidence: number;
-      }>;
+      const { data, error } = await supabase.functions.invoke<ExplainPayload>(
+        "explain-price-difference",
+        { body: { drug_id: drugId, pharmacy_a_id: aId, pharmacy_b_id: bId } },
+      );
+      if (error) throw error;
+      return data!;
     },
   });
+
+  const rate = async (value: "helpful" | "unhelpful") => {
+    if (!data?.trace_id) return;
+    setRating(value);
+    const { error } = await supabase
+      .schema("observability")
+      .from("ai_explanations")
+      .update({ user_rating: value })
+      .eq("id", data.trace_id);
+    if (error) {
+      toast.error("Couldn't save rating");
+      setRating(null);
+    } else {
+      toast.success("Thanks for the feedback");
+    }
+  };
+
+  if (!canRun) {
+    return (
+      <p className="mt-5 text-sm text-background/70">
+        Need at least two priced pharmacies to compare.
+      </p>
+    );
+  }
 
   if (isLoading) {
     return (
       <div className="mt-5 flex items-center gap-2 text-sm text-background/70">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Analyzing pricing drivers…
+        Analyzing pricing patterns…
       </div>
     );
   }
-  if (!data) return null;
+  if (error || !data) {
+    return (
+      <p className="mt-5 text-sm text-background/70">
+        Couldn't load explanation. Please try again later.
+      </p>
+    );
+  }
+
+  const confColor =
+    data.confidence === "high" ? "bg-success" : data.confidence === "medium" ? "bg-amber-400" : "bg-background/40";
 
   return (
     <div className="mt-5 space-y-4 text-sm">
-      <p className="leading-relaxed text-background/90">{data.summary}</p>
-      <ul className="space-y-1.5 text-background/80">
-        {data.drivers.map((d) => (
-          <li key={d} className="flex gap-2">
-            <span className="text-accent">·</span>
-            {d}
+      <div className="font-mono text-[10px] uppercase tracking-wider text-[#10b981]">
+        Pricing insight
+      </div>
+      <p
+        className="text-[15px] leading-relaxed text-background/95"
+        style={{ fontFamily: "var(--font-serif, ui-serif, Georgia, serif)" }}
+      >
+        {data.explanation}
+      </p>
+
+      <ol className="space-y-1.5 text-[12px] text-background/70">
+        {data.citations.map((c, i) => (
+          <li key={i} className="flex gap-2">
+            <span className="font-mono text-background/50">{i + 1}.</span>
+            <span>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-background/40 mr-1.5">
+                {c.type === "data_point" ? "data" : "pattern"}
+              </span>
+              {c.text}
+            </span>
           </li>
         ))}
-      </ul>
-      <div className="border-t border-background/15 pt-3">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-background/55">
-          Sources
-        </div>
-        <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
-          {data.citations.map((c, i) => (
-            <span
-              key={i}
-              className="inline-flex items-center rounded-full bg-background/10 px-2 py-0.5 text-background/80"
-            >
-              {c.source} · {c.date}
-            </span>
-          ))}
-        </div>
+      </ol>
+
+      <div className="flex items-center justify-between border-t border-background/15 pt-3 text-[11px] text-background/55">
+        <span className="inline-flex items-center gap-1.5">
+          <span className={`h-1.5 w-1.5 rounded-full ${confColor}`} />
+          {data.confidence} confidence
+          {data.cached && <span className="ml-2 font-mono">· cached</span>}
+          {data.model_used !== "google/gemini-2.5-flash" && (
+            <span className="ml-2 font-mono">· {data.model_used}</span>
+          )}
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span>Was this helpful?</span>
+          <button
+            type="button"
+            onClick={() => rate("helpful")}
+            disabled={rating !== null}
+            className={`rounded-full px-2 py-0.5 transition-colors ${rating === "helpful" ? "bg-success/30 text-background" : "hover:text-background"}`}
+            aria-label="Helpful"
+          >
+            👍
+          </button>
+          <button
+            type="button"
+            onClick={() => rate("unhelpful")}
+            disabled={rating !== null}
+            className={`rounded-full px-2 py-0.5 transition-colors ${rating === "unhelpful" ? "bg-destructive/30 text-background" : "hover:text-background"}`}
+            aria-label="Not helpful"
+          >
+            👎
+          </button>
+        </span>
       </div>
     </div>
   );
