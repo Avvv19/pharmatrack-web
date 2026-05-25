@@ -195,47 +195,78 @@ function ComparePage() {
           </div>
 
           {/* Geo radius controls */}
-          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Search near
-            </span>
-            <input
-              key={zip ?? "no-zip"}
-              defaultValue={zip ?? ""}
-              onBlur={(e) => {
-                const v = e.target.value.replace(/\D/g, "").slice(0, 5);
-                navigate({
-                  search: (prev: Record<string, unknown>) => ({ ...prev, zip: v || undefined }),
-                  replace: true,
-                });
-              }}
-              placeholder="ZIP"
-              className="h-9 w-24 rounded-lg border border-border bg-background px-3 font-mono text-sm tracking-wider outline-none focus:border-accent"
-            />
-            <span className="text-xs text-muted-foreground">within</span>
-            <select
-              value={String(radiusMiles)}
-              onChange={(e) =>
-                navigate({
-                  search: (prev: Record<string, unknown>) => ({ ...prev, radius: Number(e.target.value) }),
-                  replace: true,
-                })
-              }
-              className="h-9 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
-            >
-              {[5, 10, 25, 50, 100, 250].map((m) => (
-                <option key={m} value={m}>
-                  {m} mi
-                </option>
-              ))}
-            </select>
-            {useRadius && (
-              <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                <MapPin className="h-3 w-3" />
-                Geo radius active
+          <div className="mt-6 rounded-xl border border-border bg-card p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                Search near
               </span>
+              <input
+                inputMode="numeric"
+                pattern="\d{5}"
+                maxLength={5}
+                value={zipDraft}
+                onChange={(e) => setZipDraft(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                onBlur={() => {
+                  if (!zipDraftValid) return;
+                  navigate({
+                    search: (prev: Record<string, unknown>) => ({ ...prev, zip: zipDraft || undefined }),
+                    replace: true,
+                  });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                }}
+                placeholder="ZIP"
+                aria-invalid={!zipDraftValid}
+                aria-label="5-digit ZIP code"
+                className={`h-9 w-24 rounded-lg border bg-background px-3 font-mono text-sm tracking-wider outline-none focus:border-accent ${
+                  zipDraftValid ? "border-border" : "border-destructive"
+                }`}
+              />
+              <span className="text-xs text-muted-foreground">within</span>
+              <select
+                value={String(radiusMiles)}
+                onChange={(e) =>
+                  navigate({
+                    search: (prev: Record<string, unknown>) => ({ ...prev, radius: Number(e.target.value) }),
+                    replace: true,
+                  })
+                }
+                className="h-9 rounded-lg border border-border bg-background px-2 text-sm outline-none focus:border-accent"
+              >
+                {[5, 10, 25, 50, 100, 250].map((m) => (
+                  <option key={m} value={m}>
+                    {m} mi
+                  </option>
+                ))}
+              </select>
+              {zip && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZipDraft("");
+                    navigate({
+                      search: (prev: Record<string, unknown>) => ({ ...prev, zip: undefined }),
+                      replace: true,
+                    });
+                  }}
+                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                >
+                  Clear
+                </button>
+              )}
+              {useRadius && (
+                <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <MapPin className="h-3 w-3" />
+                  Geo radius active
+                </span>
+              )}
+            </div>
+            {!zipDraftValid && (
+              <p className="mt-2 text-xs text-destructive">Enter a 5-digit ZIP (e.g. 94114).</p>
             )}
           </div>
+
         </div>
       </section>
 
