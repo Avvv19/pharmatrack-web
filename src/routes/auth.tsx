@@ -251,6 +251,14 @@ function AuthPage() {
             </button>
           </form>
 
+          {mode === "signin" && (
+            <p className="mt-4 text-center text-xs text-muted-foreground">
+              <Link to="/forgot-password" className="hover:text-foreground hover:underline">
+                Forgot your password?
+              </Link>
+            </p>
+          )}
+
           <p className="mt-6 text-center text-xs text-muted-foreground">
             {mode === "signup" ? (
               <>
