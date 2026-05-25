@@ -353,7 +353,7 @@ function ComparePage() {
               <p className="mt-2 text-xs text-destructive">Enter a 5-digit ZIP (e.g. 94114).</p>
             )}
             <p className="mt-2 text-xs text-muted-foreground">
-              Coverage: 150+ pharmacies across major US metros. Try ZIPs like 10001 (NYC), 90017 (LA), 60601 (Chicago), 77098 (Houston), 30308 (Atlanta).
+              Coverage: 150+ verified pharmacies across 30+ US metros (NYC, LA, Chicago, Houston, Atlanta, Boston, Seattle, Miami, Denver, Phoenix and more). Outside these metros, results may be sparse — try a wider radius or clear the ZIP to see all pharmacies.
             </p>
           </div>
 
