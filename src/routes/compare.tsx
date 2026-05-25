@@ -548,7 +548,7 @@ function ComparePage() {
           <aside className="rounded-2xl border border-border bg-foreground p-6 text-background lg:sticky lg:top-24 lg:self-start">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-background/60">
               <Sparkles className="h-3.5 w-3.5" />
-              AI explanation
+              Pricing insight
             </div>
             <h3
               className="mt-3 text-2xl font-medium leading-tight tracking-tight"
@@ -557,26 +557,27 @@ function ComparePage() {
               Why is there a <em className="italic text-accent">spread</em>?
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-background/80">
-              Cash prices for {drug?.generic_name ?? "this drug"} vary because pharmacies
-              negotiate independent contracts with PBMs, set different cash-pay markups,
-              and apply manufacturer coupons differently.
+              Compare the lowest and highest cash prices for{" "}
+              {drug?.generic_name ?? "this drug"} — our analyst will explain the
+              gap in plain English with cited industry patterns.
             </p>
 
             {explainOpen ? (
-              <ExplainResult drugId={drug_id} cheapest={cheapest} />
+              <ExplainResult drugId={drug_id} rows={sortedRows} />
             ) : (
               <button
                 type="button"
                 onClick={() => setExplainOpen(true)}
-                className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-background px-4 text-sm font-medium text-foreground transition-opacity hover:opacity-90"
+                disabled={sortedRows.length < 2}
+                className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-background px-4 text-sm font-medium text-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
               >
-                Generate explanation
+                Explain this difference
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
 
             <div className="mt-6 border-t border-background/15 pt-5 text-[11px] text-background/55">
-              Every AI output is cited and traceable. No PHI is ever sent to AI models.
+              Every AI output is cited, cached, and logged. No PHI is ever sent to AI models.
             </div>
           </aside>
         </div>
