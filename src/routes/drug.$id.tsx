@@ -5,6 +5,7 @@ import { ArrowRight, MapPin, Pill, ShieldCheck } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { TrustBadge } from "@/components/trust-badge";
+import { SaveAlertActions } from "@/components/save-alert-actions";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/trust";
 
