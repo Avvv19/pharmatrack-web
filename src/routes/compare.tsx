@@ -683,20 +683,10 @@ function ExplainResult({ drugId, rows }: { drugId: string; rows: PriceRow[] }) {
   const rate = async (value: "helpful" | "unhelpful") => {
     if (!data?.trace_id) return;
     setRating(value);
-    // observability schema isn't in the generated public types — cast through.
-    const { error } = await (supabase as unknown as {
-      schema: (s: string) => {
-        from: (t: string) => {
-          update: (v: Record<string, unknown>) => {
-            eq: (col: string, val: string) => Promise<{ error: unknown }>;
-          };
-        };
-      };
-    })
-      .schema("observability")
-      .from("ai_explanations")
-      .update({ user_rating: value })
-      .eq("id", data.trace_id);
+    const { error } = await supabase.rpc("rate_ai_explanation" as never, {
+      p_id: data.trace_id,
+      p_rating: value,
+    } as never);
     if (error) {
       toast.error("Couldn't save rating");
       setRating(null);
