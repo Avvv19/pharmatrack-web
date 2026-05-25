@@ -15,16 +15,18 @@
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* 8pt spacing scale — every layout token aligns to 8px */
-  --spacing-1: 0.25rem;
-  --spacing-2: 0.5rem;
-  --spacing-3: 1rem;
-  --spacing-4: 1.5rem;
-  --spacing-5: 2rem;
-  --spacing-6: 3rem;
-  --spacing-7: 4rem;
-  --spacing-8: 6rem;
-  --spacing-9: 8rem;
+  /* 8pt spacing scale — semantic tokens (do NOT override Tailwind --spacing-N).
+   * Tailwind v4 uses --spacing as its base unit; defining --spacing-1..9
+   * would clobber h-1..h-9, p-1..p-9, gap-1..gap-9 across the entire app. */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-5xl: 8rem;
 
   /* 9-level type scale */
   --text-display: 4.5rem;
