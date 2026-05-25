@@ -292,6 +292,11 @@ function ComparePage() {
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                           <MapPin className="h-3 w-3" />
                           {r.pharmacies?.city}, {r.pharmacies?.state} {r.pharmacies?.zip}
+                          {typeof r.distance_miles === "number" && (
+                            <span className="ml-1 font-mono text-[10px] text-accent">
+                              · {r.distance_miles.toFixed(1)} mi
+                            </span>
+                          )}
                         </div>
                       </div>
                       <div className="col-span-4">
