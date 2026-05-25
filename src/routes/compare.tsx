@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Search as SearchIcon, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { TrustBadge } from "@/components/trust-badge";
