@@ -135,8 +135,40 @@ function SearchPage() {
               </button>
             ))}
           </div>
+
+          {recent.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <Clock className="h-3 w-3" />
+                Recent:
+              </span>
+              {recent.slice(0, 6).map((r) => (
+                <Link
+                  key={r.id}
+                  to="/compare"
+                  search={{ drug_id: r.id, zip: r.zip || zip || undefined }}
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-xs text-foreground transition-colors hover:border-accent/60 hover:bg-accent/10"
+                >
+                  <span className="truncate max-w-[160px]">{r.name}</span>
+                  {r.strength && (
+                    <span className="font-mono text-[10px] text-muted-foreground">{r.strength}</span>
+                  )}
+                </Link>
+              ))}
+              <button
+                type="button"
+                onClick={() => clearRecentDrugs()}
+                aria-label="Clear recent searches"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+                Clear
+              </button>
+            </div>
+          )}
         </div>
       </section>
+
 
       <section className="mx-auto max-w-5xl px-6 py-12">
         {isLoading ? (
