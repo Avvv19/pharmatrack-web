@@ -296,12 +296,25 @@ function ComparePage() {
             {isLoading ? (
               <div className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading prices…
+                {useRadius ? `Searching within ${radiusMiles} mi of ${zip}…` : "Loading prices…"}
+              </div>
+            ) : rowsError ? (
+              <div className="p-12 text-center text-sm">
+                <p className="text-destructive">Couldn't load prices.</p>
+                <p className="mt-1 text-xs text-muted-foreground">{(rowsError as Error).message}</p>
               </div>
             ) : sortedRows.length === 0 ? (
               <div className="p-12 text-center text-sm text-muted-foreground">
-                No trustworthy prices available yet.
+                {useRadius ? (
+                  <>
+                    No verified pharmacies within <span className="font-mono text-foreground">{radiusMiles} mi</span> of{" "}
+                    <span className="font-mono text-foreground">{zip}</span>. Try widening the radius or clearing the ZIP.
+                  </>
+                ) : (
+                  "No trustworthy prices available yet."
+                )}
               </div>
+
             ) : (
               <div className="divide-y divide-border/60">
                 {sortedRows.map((r, i) => {
