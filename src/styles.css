@@ -205,9 +205,19 @@
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+
+  /* 9-step type scale utilities */
+  .text-display { font-family: var(--font-display); font-size: clamp(2.75rem, 6vw, var(--text-display)); line-height: 1.05; letter-spacing: -0.035em; font-weight: 400; }
+  .text-h1 { font-family: var(--font-display); font-size: clamp(2.25rem, 4.5vw, var(--text-h1)); line-height: 1.08; letter-spacing: -0.03em; font-weight: 400; }
+  .text-h2 { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, var(--text-h2)); line-height: 1.15; letter-spacing: -0.025em; font-weight: 400; }
+  .text-h3 { font-family: var(--font-display); font-size: var(--text-h3); line-height: 1.25; letter-spacing: -0.02em; font-weight: 500; }
+  .text-h4 { font-family: var(--font-sans); font-size: var(--text-h4); line-height: 1.35; letter-spacing: -0.01em; font-weight: 600; }
+  .text-body-lg { font-size: var(--text-body-lg); line-height: 1.6; letter-spacing: -0.005em; }
+  .text-body { font-size: var(--text-body); line-height: 1.6; }
+  .text-sm { font-size: var(--text-sm); line-height: 1.55; }
+  .text-micro { font-size: var(--text-micro); line-height: 1.4; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
 
   .bg-grid {
     background-image:
@@ -225,13 +235,26 @@
   }
 
   .gradient-text {
-    background: linear-gradient(
-      135deg,
-      hsl(var(--foreground)) 0%,
-      hsl(var(--accent)) 100%
-    );
+    background: linear-gradient(135deg, hsl(var(--foreground)) 0%, hsl(var(--accent)) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+  }
+
+  /* Elevation utilities */
+  .elevate-xs { box-shadow: var(--shadow-xs); }
+  .elevate-sm { box-shadow: var(--shadow-sm); }
+  .elevate-md { box-shadow: var(--shadow-md); }
+  .elevate-lg { box-shadow: var(--shadow-lg); }
+
+  /* Motion presets — respect reduced motion */
+  .motion-rise {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: rise var(--duration-base) var(--ease-out-expo) forwards;
+  }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-rise { animation: none; opacity: 1; transform: none; }
   }
 }
