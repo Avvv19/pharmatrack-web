@@ -1,0 +1,1 @@
+ALTER VIEW public.email_health_today SET (security_invoker = true);
