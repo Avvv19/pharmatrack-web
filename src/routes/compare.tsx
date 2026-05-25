@@ -50,6 +50,20 @@ function ComparePage() {
     enabled: !!drug_id,
   });
 
+  // Track recent search history (localStorage; survives sign-in/out).
+  useEffect(() => {
+    if (!drug || !drug_id) return;
+    pushRecentDrug({
+      id: drug_id,
+      name: drug.brand_name ?? drug.generic_name ?? "Drug",
+      strength: drug.strength,
+      generic_name: drug.generic_name,
+      zip: zip ?? null,
+    });
+  }, [drug, drug_id, zip]);
+
+
+
   // When a ZIP is set, use the radius RPC. Otherwise list all verified prices.
   const useRadius = !!zip && /^\d{5}$/.test(zip);
 
