@@ -240,7 +240,7 @@ function ComparePage() {
               </select>
               <button
                 type="button"
-                disabled={!zipDraftValid || zipDraft.length !== 5 || (isLoading && useRadius && zip === zipDraft)}
+                disabled={zipDraft.length !== 5 || !zipDraftValid || (isLoading && useRadius && zip === zipDraft)}
                 onClick={() => {
                   if (!zipDraftValid || zipDraft.length !== 5) return;
                   navigate({
@@ -248,16 +248,17 @@ function ComparePage() {
                     replace: true,
                   });
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label="Search pharmacies near ZIP"
+                className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold tracking-wide text-accent-foreground shadow-sm ring-1 ring-accent/40 transition-all duration-200 ease-out hover:shadow-md hover:ring-accent/60 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:ring-border disabled:shadow-none"
               >
                 {isLoading && useRadius && zip === zipDraft ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Searching…
+                    Searching
                   </>
                 ) : (
                   <>
-                    <SearchIcon className="h-3.5 w-3.5" />
+                    <SearchIcon className="h-3.5 w-3.5 transition-transform duration-200 group-enabled:group-hover:scale-110" />
                     Search
                   </>
                 )}
