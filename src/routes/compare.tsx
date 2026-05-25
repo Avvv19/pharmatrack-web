@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpDown, ChevronRight, Home, Loader2, MapPin, Pill, Plus, Search as SearchIcon, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { ArrowLeft, ArrowRight, ArrowUpDown, Check, ChevronRight, Home, Loader2, MapPin, Pill, Plus, Search as SearchIcon, Share2, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { TrustBadge } from "@/components/trust-badge";
 import { SaveAlertActions } from "@/components/save-alert-actions";
-import { pushRecentDrug } from "@/lib/recent-searches";
+import { getRecentDrugs, pushRecentDrug, type RecentDrug } from "@/lib/recent-searches";
 import { formatPrice, getTrustTier } from "@/lib/trust";
 
 const searchSchema = z.object({
