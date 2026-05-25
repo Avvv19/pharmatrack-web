@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpDown, ChevronRight, Home, Loader2, MapPin, Pill, Plus, Search as SearchIcon, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { ArrowLeft, ArrowRight, ArrowUpDown, Check, ChevronRight, Home, Loader2, MapPin, Pill, Plus, Search as SearchIcon, Share2, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { TrustBadge } from "@/components/trust-badge";
 import { SaveAlertActions } from "@/components/save-alert-actions";
-import { pushRecentDrug } from "@/lib/recent-searches";
+import { getRecentDrugs, pushRecentDrug, type RecentDrug } from "@/lib/recent-searches";
 import { formatPrice, getTrustTier } from "@/lib/trust";
 
 const searchSchema = z.object({
@@ -38,6 +39,33 @@ function ComparePage() {
   const [explainOpen, setExplainOpen] = useState(false);
   const [zipDraft, setZipDraft] = useState<string>(zip ?? "");
   const zipDraftValid = zipDraft === "" || /^\d{5}$/.test(zipDraft);
+
+  // Recent drugs (for quick-compare tabs above the drug header).
+  const [recent, setRecent] = useState<RecentDrug[]>([]);
+  useEffect(() => {
+    const sync = () => setRecent(getRecentDrugs());
+    sync();
+    window.addEventListener("pt:recent-drugs-changed", sync);
+    return () => window.removeEventListener("pt:recent-drugs-changed", sync);
+  }, []);
+
+  const handleShare = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: drug?.brand_name ?? drug?.generic_name ?? "Drug pricing",
+          url,
+        });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied to clipboard");
+      }
+    } catch {
+      // user dismissed share sheet — no toast needed
+    }
+  };
+
 
   const { data: drug } = useQuery({
     queryKey: ["drug", drug_id],
@@ -188,6 +216,15 @@ function ComparePage() {
           </span>
 
           <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+              aria-label="Share this comparison"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              Share
+            </button>
             <Link
               to="/search"
               search={{ zip: zip || undefined }}
@@ -206,7 +243,41 @@ function ComparePage() {
             </Link>
           </div>
         </div>
+
+        {/* Recent-drug quick-switch tabs */}
+        {recent.length > 1 && (
+          <div className="border-t border-border/40 bg-secondary/20">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-6 py-2 text-xs">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                Compare:
+              </span>
+              {recent.slice(0, 6).map((r) => {
+                const active = r.id === drug_id;
+                return (
+                  <Link
+                    key={r.id}
+                    to="/compare"
+                    search={{ drug_id: r.id, zip: zip || r.zip || undefined, radius }}
+                    className={`group inline-flex items-center gap-1.5 rounded-full border px-3 py-1 transition-colors ${
+                      active
+                        ? "border-accent bg-accent/15 text-foreground"
+                        : "border-border bg-card text-muted-foreground hover:border-accent/40 hover:text-foreground"
+                    }`}
+                  >
+                    {active && <Check className="h-3 w-3 text-accent" />}
+                    <span className="truncate max-w-[140px]">{r.name}</span>
+                    {r.strength && (
+                      <span className="font-mono text-[10px] text-muted-foreground">{r.strength}</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </nav>
+
+
 
 
 
@@ -353,7 +424,7 @@ function ComparePage() {
               <p className="mt-2 text-xs text-destructive">Enter a 5-digit ZIP (e.g. 94114).</p>
             )}
             <p className="mt-2 text-xs text-muted-foreground">
-              Coverage: 150+ pharmacies across major US metros. Try ZIPs like 10001 (NYC), 90017 (LA), 60601 (Chicago), 77098 (Houston), 30308 (Atlanta).
+              Coverage: 150+ verified pharmacies across 30+ US metros (NYC, LA, Chicago, Houston, Atlanta, Boston, Seattle, Miami, Denver, Phoenix and more). Outside these metros, results may be sparse — try a wider radius or clear the ZIP to see all pharmacies.
             </p>
           </div>
 
