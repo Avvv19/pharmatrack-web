@@ -1,0 +1,1 @@
+ALTER FUNCTION public.prices_near_zip(uuid, text, integer) SECURITY INVOKER;
