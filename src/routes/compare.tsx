@@ -40,6 +40,33 @@ function ComparePage() {
   const [zipDraft, setZipDraft] = useState<string>(zip ?? "");
   const zipDraftValid = zipDraft === "" || /^\d{5}$/.test(zipDraft);
 
+  // Recent drugs (for quick-compare tabs above the drug header).
+  const [recent, setRecent] = useState<RecentDrug[]>([]);
+  useEffect(() => {
+    const sync = () => setRecent(getRecentDrugs());
+    sync();
+    window.addEventListener("pt:recent-drugs-changed", sync);
+    return () => window.removeEventListener("pt:recent-drugs-changed", sync);
+  }, []);
+
+  const handleShare = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: drug?.brand_name ?? drug?.generic_name ?? "Drug pricing",
+          url,
+        });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied to clipboard");
+      }
+    } catch {
+      // user dismissed share sheet — no toast needed
+    }
+  };
+
+
   const { data: drug } = useQuery({
     queryKey: ["drug", drug_id],
     queryFn: async () => {
