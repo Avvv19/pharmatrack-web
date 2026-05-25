@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UploadPrescriptionRouteImport } from './routes/upload-prescription'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SecurityRouteImport } from './routes/security'
@@ -18,6 +19,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as HipaaRouteImport } from './routes/hipaa'
+import { Route as FormularyRouteImport } from './routes/formulary'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -32,6 +34,11 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiPublicAiExplainPriceRouteImport } from './routes/api/public/ai/explain-price'
 
+const UploadPrescriptionRoute = UploadPrescriptionRouteImport.update({
+  id: '/upload-prescription',
+  path: '/upload-prescription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -75,6 +82,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const HipaaRoute = HipaaRouteImport.update({
   id: '/hipaa',
   path: '/hipaa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FormularyRoute = FormularyRouteImport.update({
+  id: '/formulary',
+  path: '/formulary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -149,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/formulary': typeof FormularyRoute
   '/hipaa': typeof HipaaRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
@@ -158,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/upload-prescription': typeof UploadPrescriptionRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enterprise': typeof AuthenticatedEnterpriseRoute
@@ -172,6 +186,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/formulary': typeof FormularyRoute
   '/hipaa': typeof HipaaRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
@@ -181,6 +196,7 @@ export interface FileRoutesByTo {
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/upload-prescription': typeof UploadPrescriptionRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enterprise': typeof AuthenticatedEnterpriseRoute
@@ -197,6 +213,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/formulary': typeof FormularyRoute
   '/hipaa': typeof HipaaRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
@@ -206,6 +223,7 @@ export interface FileRoutesById {
   '/security': typeof SecurityRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/upload-prescription': typeof UploadPrescriptionRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/enterprise': typeof AuthenticatedEnterpriseRoute
@@ -222,6 +240,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/forgot-password'
+    | '/formulary'
     | '/hipaa'
     | '/onboarding'
     | '/pricing'
@@ -231,6 +250,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sitemap.xml'
     | '/terms'
+    | '/upload-prescription'
     | '/admin'
     | '/dashboard'
     | '/enterprise'
@@ -245,6 +265,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/forgot-password'
+    | '/formulary'
     | '/hipaa'
     | '/onboarding'
     | '/pricing'
@@ -254,6 +275,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sitemap.xml'
     | '/terms'
+    | '/upload-prescription'
     | '/admin'
     | '/dashboard'
     | '/enterprise'
@@ -269,6 +291,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/forgot-password'
+    | '/formulary'
     | '/hipaa'
     | '/onboarding'
     | '/pricing'
@@ -278,6 +301,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sitemap.xml'
     | '/terms'
+    | '/upload-prescription'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/enterprise'
@@ -294,6 +318,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CompareRoute: typeof CompareRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  FormularyRoute: typeof FormularyRoute
   HipaaRoute: typeof HipaaRoute
   OnboardingRoute: typeof OnboardingRoute
   PricingRoute: typeof PricingRoute
@@ -303,11 +328,19 @@ export interface RootRouteChildren {
   SecurityRoute: typeof SecurityRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  UploadPrescriptionRoute: typeof UploadPrescriptionRoute
   DrugIdRoute: typeof DrugIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/upload-prescription': {
+      id: '/upload-prescription'
+      path: '/upload-prescription'
+      fullPath: '/upload-prescription'
+      preLoaderRoute: typeof UploadPrescriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -369,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/hipaa'
       fullPath: '/hipaa'
       preLoaderRoute: typeof HipaaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/formulary': {
+      id: '/formulary'
+      path: '/formulary'
+      fullPath: '/formulary'
+      preLoaderRoute: typeof FormularyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -501,6 +541,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CompareRoute: CompareRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  FormularyRoute: FormularyRoute,
   HipaaRoute: HipaaRoute,
   OnboardingRoute: OnboardingRoute,
   PricingRoute: PricingRoute,
@@ -510,8 +551,19 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityRoute: SecurityRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  UploadPrescriptionRoute: UploadPrescriptionRoute,
   DrugIdRoute: DrugIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
