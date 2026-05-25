@@ -1,0 +1,392 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { z } from "zod";
+import { motion } from "framer-motion";
+import { ArrowRight, ArrowUpDown, Loader2, MapPin, Pill, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { SiteHeader } from "@/components/site-header";
+import { TrustBadge } from "@/components/trust-badge";
+import { formatPrice, getTrustTier } from "@/lib/trust";
+
+const searchSchema = z.object({
+  drug_id: z.string().uuid().optional(),
+  zip: z.string().optional(),
+});
+
+export const Route = createFileRoute("/compare")({
+  validateSearch: searchSchema,
+  head: () => ({
+    meta: [
+      { title: "Compare drug prices — PharmaTrack AI" },
+      { name: "description", content: "Compare prices across pharmacies for any prescription." },
+    ],
+  }),
+  component: ComparePage,
+});
+
+type SortKey = "price" | "trust" | "pharmacy";
+
+function ComparePage() {
+  const { drug_id, zip } = Route.useSearch();
+  const [sort, setSort] = useState<SortKey>("price");
+  const [explainOpen, setExplainOpen] = useState(false);
+
+  const { data: drug } = useQuery({
+    queryKey: ["drug", drug_id],
+    queryFn: async () => {
+      if (!drug_id) return null;
+      const { data, error } = await supabase.from("drugs").select("*").eq("id", drug_id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!drug_id,
+  });
+
+  const { data: rows, isLoading } = useQuery({
+    queryKey: ["prices", drug_id],
+    queryFn: async () => {
+      if (!drug_id) return [];
+      const { data, error } = await supabase
+        .from("prices")
+        .select(`
+          id, price_cash, price_insurance, price_coupon, trust_score, reported_at, verified,
+          pharmacies ( id, name, chain_name, city, state, zip, address )
+        `)
+        .eq("drug_id", drug_id)
+        .order("price_cash", { ascending: true })
+        .limit(50);
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!drug_id,
+  });
+
+  // Filter out below-threshold trust
+  const visibleRows = useMemo(
+    () => (rows ?? []).filter((r) => getTrustTier(r.trust_score as number | null) != null),
+    [rows],
+  );
+
+  const sortedRows = useMemo(() => {
+    const arr = [...visibleRows];
+    arr.sort((a, b) => {
+      if (sort === "price") return (Number(a.price_cash ?? 9999)) - (Number(b.price_cash ?? 9999));
+      if (sort === "trust") return Number(b.trust_score ?? 0) - Number(a.trust_score ?? 0);
+      return (a.pharmacies?.name ?? "").localeCompare(b.pharmacies?.name ?? "");
+    });
+    return arr;
+  }, [visibleRows, sort]);
+
+  const cheapest = sortedRows[0];
+  const median = useMemo(() => {
+    if (!visibleRows.length) return null;
+    const sorted = [...visibleRows]
+      .map((r) => Number(r.price_cash ?? 0))
+      .filter((n) => n > 0)
+      .sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length / 2)] ?? null;
+  }, [visibleRows]);
+
+  if (!drug_id) {
+    return (
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="mx-auto max-w-2xl px-6 py-24 text-center">
+          <p className="text-muted-foreground">Pick a drug from search to compare prices.</p>
+          <Link
+            to="/search"
+            className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background"
+          >
+            Go to search
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+
+      {/* Drug header */}
+      <section className="border-b border-border/60 bg-secondary/30">
+        <div className="mx-auto max-w-6xl px-6 py-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-foreground text-background">
+                  <Pill className="h-5 w-5" />
+                </span>
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Pricing comparison
+                  </div>
+                  <h1
+                    className="text-3xl font-medium tracking-tight md:text-4xl"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    {drug?.brand_name ?? drug?.generic_name ?? "Drug"}
+                    {drug?.strength && (
+                      <span className="ml-2 text-base text-muted-foreground">{drug.strength}</span>
+                    )}
+                  </h1>
+                </div>
+              </div>
+              {drug?.brand_name && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Generic: <span className="text-foreground">{drug.generic_name}</span>
+                  {drug.therapeutic_class && (
+                    <>
+                      {" · "}
+                      <span>{drug.therapeutic_class}</span>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-end gap-8">
+              <Stat label="Best price" value={formatPrice(Number(cheapest?.price_cash ?? null))} tone="success" />
+              <Stat label="Median nearby" value={formatPrice(median)} />
+              <Stat label="Verified results" value={String(sortedRows.length)} />
+              {zip && <Stat label="ZIP" value={zip} mono />}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Results + AI panel */}
+      <section className="mx-auto max-w-6xl px-6 py-10">
+        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          {/* Results table */}
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="flex items-center justify-between border-b border-border/80 bg-secondary/40 px-5 py-3">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                <span className="inline-flex h-1.5 w-1.5 animate-pulse rounded-full bg-success" />
+                live pricing · {sortedRows.length} results
+              </div>
+              <div className="flex items-center gap-1 text-[11px]">
+                <SortButton active={sort === "price"} onClick={() => setSort("price")}>
+                  Price
+                </SortButton>
+                <SortButton active={sort === "trust"} onClick={() => setSort("trust")}>
+                  Trust
+                </SortButton>
+                <SortButton active={sort === "pharmacy"} onClick={() => setSort("pharmacy")}>
+                  Pharmacy
+                </SortButton>
+              </div>
+            </div>
+
+            {isLoading ? (
+              <div className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading prices…
+              </div>
+            ) : sortedRows.length === 0 ? (
+              <div className="p-12 text-center text-sm text-muted-foreground">
+                No trustworthy prices available yet.
+              </div>
+            ) : (
+              <div className="divide-y divide-border/60">
+                {sortedRows.map((r, i) => {
+                  const isBest = i === 0 && sort === "price";
+                  return (
+                    <motion.div
+                      key={r.id}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25, delay: Math.min(i * 0.015, 0.3) }}
+                      className="grid grid-cols-12 items-center gap-3 px-5 py-4 transition-colors hover:bg-secondary/40"
+                    >
+                      <div className="col-span-5">
+                        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                          {r.pharmacies?.name}
+                          {isBest && (
+                            <span className="inline-flex items-center rounded-full bg-success/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-success">
+                              Best price
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <MapPin className="h-3 w-3" />
+                          {r.pharmacies?.city}, {r.pharmacies?.state} {r.pharmacies?.zip}
+                        </div>
+                      </div>
+                      <div className="col-span-4">
+                        <TrustBadge score={r.trust_score as number | null} />
+                      </div>
+                      <div className="col-span-3 text-right">
+                        <div className={`font-mono text-base font-medium tabular-nums ${isBest ? "text-success" : "text-foreground"}`}>
+                          {formatPrice(Number(r.price_cash))}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          ins. {formatPrice(Number(r.price_insurance))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* AI explain panel */}
+          <aside className="rounded-2xl border border-border bg-foreground p-6 text-background lg:sticky lg:top-24 lg:self-start">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-background/60">
+              <Sparkles className="h-3.5 w-3.5" />
+              AI explanation
+            </div>
+            <h3
+              className="mt-3 text-2xl font-medium leading-tight tracking-tight"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Why is there a <em className="italic text-accent">spread</em>?
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-background/80">
+              Cash prices for {drug?.generic_name ?? "this drug"} vary because pharmacies
+              negotiate independent contracts with PBMs, set different cash-pay markups,
+              and apply manufacturer coupons differently.
+            </p>
+
+            {explainOpen ? (
+              <ExplainResult drugId={drug_id} cheapest={cheapest} />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setExplainOpen(true)}
+                className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-background px-4 text-sm font-medium text-foreground transition-opacity hover:opacity-90"
+              >
+                Generate explanation
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+
+            <div className="mt-6 border-t border-background/15 pt-5 text-[11px] text-background/55">
+              Every AI output is cited and traceable. No PHI is ever sent to AI models.
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  tone,
+  mono,
+}: {
+  label: string;
+  value: string;
+  tone?: "success";
+  mono?: boolean;
+}) {
+  return (
+    <div>
+      <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </div>
+      <div
+        className={`mt-1 text-2xl font-light tracking-tight ${tone === "success" ? "text-success" : "text-foreground"} ${
+          mono ? "font-mono" : ""
+        }`}
+        style={mono ? undefined : { fontFamily: "var(--font-display)" }}
+      >
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function SortButton({
+  active,
+  children,
+  onClick,
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex h-7 items-center gap-1 rounded-full px-3 transition-colors ${
+        active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      <ArrowUpDown className="h-3 w-3" />
+      {children}
+    </button>
+  );
+}
+
+type CheapestRow =
+  | { price_cash: number | null; pharmacies?: { name?: string | null } | null }
+  | undefined;
+
+function ExplainResult({ drugId, cheapest }: { drugId: string; cheapest: CheapestRow }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["ai-explain", drugId],
+    queryFn: async () => {
+      const res = await fetch("/api/public/ai/explain-price", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          drug_id: drugId,
+          best_price: cheapest?.price_cash ?? null,
+          best_pharmacy: cheapest?.pharmacies?.name ?? null,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to load explanation");
+      return res.json() as Promise<{
+        summary: string;
+        drivers: string[];
+        citations: { source: string; date: string }[];
+        confidence: number;
+      }>;
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="mt-5 flex items-center gap-2 text-sm text-background/70">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        Analyzing pricing drivers…
+      </div>
+    );
+  }
+  if (!data) return null;
+
+  return (
+    <div className="mt-5 space-y-4 text-sm">
+      <p className="leading-relaxed text-background/90">{data.summary}</p>
+      <ul className="space-y-1.5 text-background/80">
+        {data.drivers.map((d) => (
+          <li key={d} className="flex gap-2">
+            <span className="text-accent">·</span>
+            {d}
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-background/15 pt-3">
+        <div className="font-mono text-[10px] uppercase tracking-wider text-background/55">
+          Sources
+        </div>
+        <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+          {data.citations.map((c, i) => (
+            <span
+              key={i}
+              className="inline-flex items-center rounded-full bg-background/10 px-2 py-0.5 text-background/80"
+            >
+              {c.source} · {c.date}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

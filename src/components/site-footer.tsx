@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Activity } from "lucide-react";
+import { Logo } from "./logo";
 
 const columns = [
   {
@@ -38,17 +38,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
           <div className="col-span-2">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background">
-                <Activity className="h-4 w-4" strokeWidth={2.5} />
-              </span>
-              <span
-                className="text-lg font-medium tracking-tight"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                PharmaTrack <span className="text-muted-foreground">AI</span>
-              </span>
-            </div>
+            <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Real-time pharmaceutical pricing intelligence with deterministic trust
               scoring, AI explanations, and HIPAA-native compliance.

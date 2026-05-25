@@ -34,7 +34,7 @@ function AboutPage() {
         </h1>
         <div className="prose prose-neutral mt-10 max-w-none text-base leading-relaxed text-foreground/80">
           <p>
-            Americans overpay for prescriptions by an estimated $200 billion every
+            People overpay for prescriptions by an estimated $200 billion every
             year. Not because the data doesn't exist — but because nobody has assembled
             it into a single trustworthy view.
           </p>
