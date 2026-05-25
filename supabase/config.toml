@@ -1,1 +1,4 @@
 project_id = "tkudaassuehujufwlwne"
+
+[functions.dispatch-emails]
+verify_jwt = false
