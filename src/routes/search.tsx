@@ -3,9 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { ArrowRight, Loader2, Pill, Search as SearchIcon } from "lucide-react";
+import { ArrowRight, Clock, Loader2, Pill, Search as SearchIcon, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
+import { clearRecentDrugs, getRecentDrugs, type RecentDrug } from "@/lib/recent-searches";
 
 const searchSchema = z.object({
   q: z.string().optional(),
