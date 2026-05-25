@@ -1,7 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check } from "lucide-react";
+import { Check, Clock, Sparkles, Tag } from "lucide-react";
+import { useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { toast } from "sonner";
+
+// Promo codes (demo) — real impl validates server-side.
+const PROMOS: Record<string, { pct: number; label: string }> = {
+  WELCOME20: { pct: 20, label: "20% off first 3 months" },
+  STUDENT50: { pct: 50, label: "50% student discount" },
+  LAUNCH10: { pct: 10, label: "10% launch promo" },
+};
+
+const comingSoon = [
+  {
+    name: "Real-time live prices",
+    eta: "Q3 2026",
+    description:
+      "Direct partner feeds from GoodRx, RxSaver and NADAC with sub-hour refresh on every SKU.",
+  },
+  {
+    name: "Smart price-drop alerts",
+    eta: "Q3 2026",
+    description:
+      "Email + SMS the moment any nearby pharmacy crosses your threshold — including coupon stacking.",
+  },
+];
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
