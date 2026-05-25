@@ -192,7 +192,26 @@ function DashboardPage() {
           )}
         </section>
       </div>
+      <section className="mt-12">
+        <div className="mb-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Workspaces</div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Workspace to="/pharmacy" title="Pharmacy console" desc="Benchmark every SKU against the national stream. Defend your margins in real time." accent="Operations" />
+          <Workspace to="/enterprise" title="Enterprise portal" desc="Quantify formulary leakage across your member base. Export defensible arbitrage." accent="Self-funded plans" />
+          <Workspace to="/admin" title="Admin · Compliance" desc="Audit trail, consent ledger, and access control. HIPAA-aligned by construction." accent="Governance" />
+        </div>
+      </section>
     </main>
+  );
+}
+
+function Workspace({ to, title, desc, accent }: { to: string; title: string; desc: string; accent: string }) {
+  return (
+    <Link to={to} className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-colors hover:border-accent/40 hover:bg-accent/[0.02]">
+      <div className="font-mono text-[10px] uppercase tracking-wider text-accent">{accent}</div>
+      <div className="mt-2 text-lg font-medium" style={{ fontFamily: "var(--font-display)" }}>{title}</div>
+      <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
+      <span className="mt-4 inline-block font-mono text-[11px] text-muted-foreground transition-colors group-hover:text-accent">Enter →</span>
+    </Link>
   );
 }
 
