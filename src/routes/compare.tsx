@@ -35,6 +35,8 @@ function ComparePage() {
   const radiusMiles = radius ?? 25;
   const [sort, setSort] = useState<SortKey>("price");
   const [explainOpen, setExplainOpen] = useState(false);
+  const [zipDraft, setZipDraft] = useState<string>(zip ?? "");
+  const zipDraftValid = zipDraft === "" || /^\d{5}$/.test(zipDraft);
 
   const { data: drug } = useQuery({
     queryKey: ["drug", drug_id],
@@ -50,7 +52,8 @@ function ComparePage() {
   // When a ZIP is set, use the radius RPC. Otherwise list all verified prices.
   const useRadius = !!zip && /^\d{5}$/.test(zip);
 
-  const { data: rows, isLoading } = useQuery({
+  const { data: rows, isLoading, error: rowsError } = useQuery({
+
     queryKey: ["prices", drug_id, useRadius ? zip : null, useRadius ? radiusMiles : null],
     queryFn: async () => {
       if (!drug_id) return [];
