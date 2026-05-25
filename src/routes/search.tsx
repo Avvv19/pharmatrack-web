@@ -72,6 +72,18 @@ function SearchPage() {
     [],
   );
 
+  const [recent, setRecent] = useState<RecentDrug[]>([]);
+  useEffect(() => {
+    const sync = () => setRecent(getRecentDrugs());
+    sync();
+    window.addEventListener("pt:recent-drugs-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("pt:recent-drugs-changed", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
