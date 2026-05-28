@@ -419,7 +419,13 @@ function DrugResult({
   }, [prices]);
 
   const loading = drugLoading || pricesLoading;
-  const drugName = drug?.brand_name ?? drug?.generic_name ?? parsed.drug;
+  const drugName = drug?.generic_name ?? parsed.drug;
+  const brandAka =
+    drug?.brand_name &&
+    drug.brand_name.toLowerCase() !== (drug?.generic_name ?? "").toLowerCase()
+      ? drug.brand_name
+      : null;
+
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
