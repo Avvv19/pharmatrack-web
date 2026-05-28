@@ -77,6 +77,16 @@ Deno.serve(async (req) => {
   const priceCount = await countRows("prices") ?? 0;
   push({ name: "price_count", status: priceCount >= 1000 ? "pass" : "fail", detail: "", expected: ">=1000", actual: priceCount });
 
+  const snapCount = await countRows("price_snapshots") ?? 0;
+  push({ name: "price_snapshots_count", status: snapCount >= 1 ? "pass" : "warn", detail: "historical price points captured", expected: ">=1", actual: snapCount });
+
+  const anomCount = await countRows("price_anomalies") ?? 0;
+  push({ name: "price_anomalies_count", status: "pass", detail: "open anomalies flagged by detectors", expected: "any", actual: anomCount });
+
+  const contactCount = await countRows("contact_sales") ?? 0;
+  push({ name: "contact_sales_count", status: "pass", detail: "B2B inbound requests received", expected: "any", actual: contactCount });
+
+
   const ragCount = await countRows("rag_documents", "observability") ?? 0;
   push({
     name: "rag_documents_count",
