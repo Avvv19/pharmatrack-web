@@ -203,7 +203,7 @@ function UploadPrescriptionPage() {
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10">
                         <Pill className="h-4 w-4 text-accent" />
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm font-medium text-foreground">
                           {d.drug} <span className="text-muted-foreground">· {d.strength}</span>
                         </div>
@@ -211,9 +211,26 @@ function UploadPrescriptionPage() {
                           Qty {d.quantity} · {d.refills} refills
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => removeDrug(i)}
+                        aria-label={`Remove ${d.drug}`}
+                        title="Remove this drug"
+                        className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     </li>
                   ))}
+                  {result.drugs.length === 0 && (
+                    <li className="py-3 text-xs text-muted-foreground">
+                      No drugs in list. Add one below to compare prices.
+                    </li>
+                  )}
                 </ul>
+                <AddDrugForm onAdd={addDrug} existing={result.drugs} />
+              </div>
+
               </div>
             )}
           </div>
