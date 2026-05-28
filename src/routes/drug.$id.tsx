@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { TrustBadge } from "@/components/trust-badge";
 import { SaveAlertActions } from "@/components/save-alert-actions";
 import { AlternativesPanel } from "@/components/alternatives-panel";
+import { WholesaleInsuranceWidget } from "@/components/wholesale-insurance-widget";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/trust";
 
