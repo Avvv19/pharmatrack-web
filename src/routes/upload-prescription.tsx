@@ -206,16 +206,7 @@ function UploadPrescriptionPage() {
           <BundleSummary drugs={result.drugs} />
         )}
 
-          <section className="mt-8 space-y-6">
-            {result.drugs.map((d, i) => (
-              <DrugResult
-                key={`${d.drug}-${i}`}
-                parsed={d}
-                insurance={insurance.applied ? insurance : null}
-              />
-            ))}
-          </section>
-        )}
+
 
         {/* Trust strip */}
         <div className="mt-10 grid gap-4 rounded-2xl border border-border bg-secondary/30 p-6 text-xs text-muted-foreground sm:grid-cols-3">
