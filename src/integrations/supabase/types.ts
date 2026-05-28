@@ -194,6 +194,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ingest_status: {
+        Row: {
+          cursor: string | null
+          last_error: string | null
+          rows_processed: number
+          source: string
+          started_at: string | null
+          status: string
+          total_estimate: number | null
+          updated_at: string
+        }
+        Insert: {
+          cursor?: string | null
+          last_error?: string | null
+          rows_processed?: number
+          source: string
+          started_at?: string | null
+          status?: string
+          total_estimate?: number | null
+          updated_at?: string
+        }
+        Update: {
+          cursor?: string | null
+          last_error?: string | null
+          rows_processed?: number
+          source?: string
+          started_at?: string | null
+          status?: string
+          total_estimate?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       organizations: {
         Row: {
           created_at: string
@@ -553,6 +586,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      match_rag_documents: {
+        Args: {
+          match_count?: number
+          min_similarity?: number
+          query_embedding: string
+        }
+        Returns: {
+          content: string
+          id: string
+          similarity: number
+          topic: string
+        }[]
+      }
       prices_near_zip: {
         Args: { p_drug_id: string; p_radius_miles?: number; p_zip: string }
         Returns: {
@@ -576,6 +622,8 @@ export type Database = {
         Args: { p_id: string; p_rating: string }
         Returns: undefined
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       app_role:
