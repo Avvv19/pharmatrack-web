@@ -188,9 +188,27 @@ function UploadPrescriptionPage() {
           </div>
         </div>
 
-        {/* Per-drug live results */}
+        {/* Insurance panel (between parsed Rx and results) */}
+        {result && (
+          <InsurancePanel
+            open={insuranceOpen}
+            setOpen={setInsuranceOpen}
+            insurance={insurance}
+            setInsurance={setInsurance}
+          />
+        )}
+
+        {/* Bundle summary: best single pharmacy vs cheapest split — SHOWN FIRST */}
+        {result && result.drugs.length >= 1 && (
+          <BundleSummary drugs={result.drugs} />
+        )}
+
+        {/* Per-drug live results — detailed breakdown below the bundle */}
         {result && (
           <section className="mt-8 space-y-6">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              Per-drug detail · all verified pharmacies
+            </div>
             {result.drugs.map((d, i) => (
               <DrugResult
                 key={`${d.drug}-${i}`}
@@ -200,12 +218,6 @@ function UploadPrescriptionPage() {
             ))}
           </section>
         )}
-
-        {/* Bundle summary: best single pharmacy vs cheapest split */}
-        {result && result.drugs.length >= 2 && (
-          <BundleSummary drugs={result.drugs} />
-        )}
-
 
 
         {/* Trust strip */}
@@ -392,6 +404,7 @@ function DrugResult({
   });
 
   const stats = useMemo(() => {
+
     if (!prices?.length) return null;
     const cash = prices.map((p) => Number(p.price_cash)).filter((n) => n > 0);
     if (!cash.length) return null;
@@ -403,7 +416,13 @@ function DrugResult({
   }, [prices]);
 
   const loading = drugLoading || pricesLoading;
-  const drugName = drug?.brand_name ?? drug?.generic_name ?? parsed.drug;
+  const drugName = drug?.generic_name ?? parsed.drug;
+  const brandAka =
+    drug?.brand_name &&
+    drug.brand_name.toLowerCase() !== (drug?.generic_name ?? "").toLowerCase()
+      ? drug.brand_name
+      : null;
+
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
