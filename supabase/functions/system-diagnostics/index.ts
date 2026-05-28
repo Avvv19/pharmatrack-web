@@ -18,25 +18,29 @@ type Check = { name: string; status: Status; detail: string; expected: unknown; 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
-  // ---- auth: system_admin only ----
+  // ---- auth: system_admin only (service-role bearer also accepted for ops) ----
   const auth = req.headers.get("Authorization") ?? "";
   if (!auth.startsWith("Bearer ")) {
     return Response.json({ error: "missing bearer" }, { status: 401, headers: cors });
   }
-  const userClient = createClient(SUPABASE_URL, PUBLISHABLE, {
-    global: { headers: { Authorization: auth } },
-    auth: { persistSession: false },
-  });
-  const { data: userData, error: userErr } = await userClient.auth.getUser();
-  if (userErr || !userData.user) {
-    return Response.json({ error: "invalid token" }, { status: 401, headers: cors });
-  }
+  const token = auth.slice(7);
   const sb = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
-  const { data: roleRow } = await sb
-    .from("user_roles").select("role").eq("user_id", userData.user.id).eq("role", "system_admin").maybeSingle();
-  if (!roleRow) {
-    return Response.json({ error: "forbidden: system_admin required" }, { status: 403, headers: cors });
+  if (token !== SERVICE_KEY) {
+    const userClient = createClient(SUPABASE_URL, PUBLISHABLE, {
+      global: { headers: { Authorization: auth } },
+      auth: { persistSession: false },
+    });
+    const { data: userData, error: userErr } = await userClient.auth.getUser();
+    if (userErr || !userData.user) {
+      return Response.json({ error: "invalid token" }, { status: 401, headers: cors });
+    }
+    const { data: roleRow } = await sb
+      .from("user_roles").select("role").eq("user_id", userData.user.id).eq("role", "system_admin").maybeSingle();
+    if (!roleRow) {
+      return Response.json({ error: "forbidden: system_admin required" }, { status: 403, headers: cors });
+    }
   }
+
 
   const checks: Check[] = [];
   const push = (c: Check) => checks.push(c);
