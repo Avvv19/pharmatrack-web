@@ -51,11 +51,8 @@ Deno.serve(async (req) => {
   const sb = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
   // Skip topics that already exist
-  const { data: existing } = await sb
-    .from("rag_documents")
-    .select("topic")
-    .eq("source", "internal_kb");
-  const existingTopics = new Set((existing ?? []).map((r: any) => r.topic));
+  const { data: existing } = await sb.rpc("list_rag_topics");
+  const existingTopics = new Set((existing as string[] | null) ?? []);
   const todo = KB.filter((k) => !existingTopics.has(k.topic));
 
   if (!todo.length) {
@@ -63,6 +60,7 @@ Deno.serve(async (req) => {
   }
 
   let inserted = 0, failed = 0;
+  const errors: string[] = [];
   for (const chunk of todo) {
     try {
       const r = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
@@ -77,24 +75,28 @@ Deno.serve(async (req) => {
           dimensions: 768,
         }),
       });
-      if (!r.ok) { failed++; continue; }
+      if (!r.ok) {
+        const txt = await r.text();
+        failed++; errors.push(`embed ${chunk.topic}: ${r.status} ${txt.slice(0,120)}`); continue;
+      }
       const j = await r.json();
       const emb = j?.data?.[0]?.embedding;
-      if (!Array.isArray(emb) || emb.length !== 768) { failed++; continue; }
-      const { error } = await sb.from("rag_documents").insert({
-        source: "internal_kb",
-        topic: chunk.topic,
-        content: chunk.content,
-        embedding: emb,
+      if (!Array.isArray(emb) || emb.length !== 768) {
+        failed++; errors.push(`embed ${chunk.topic}: bad dims ${emb?.length}`); continue;
+      }
+      const { error } = await sb.rpc("insert_rag_document", {
+        p_topic: chunk.topic,
+        p_content: chunk.content,
+        p_embedding: emb,
       });
-      if (error) { failed++; } else { inserted++; }
-    } catch {
-      failed++;
+      if (error) { failed++; errors.push(`insert ${chunk.topic}: ${error.message}`); } else { inserted++; }
+    } catch (e) {
+      failed++; errors.push(`${chunk.topic}: ${(e as Error).message}`);
     }
   }
 
   logEvent({ function_name: "seed-rag-kb", status: "success",
     duration_ms: Date.now() - t0, inserted, failed });
   await flushLogs();
-  return Response.json({ status: "ok", inserted, failed, skipped: existingTopics.size }, { headers: cors });
+  return Response.json({ status: "ok", inserted, failed, skipped: existingTopics.size, errors: errors.slice(0,5) }, { headers: cors });
 });

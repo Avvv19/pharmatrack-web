@@ -37,11 +37,8 @@ Deno.serve(async (req) => {
   const cacheKey = `alt:${drug_id}`;
 
   // Cache lookup
-  const { data: cached } = await sb
-    .from("find_alternatives_cache")
-    .select("result, expires_at")
-    .eq("cache_key", cacheKey)
-    .maybeSingle();
+  const { data: cachedRows } = await sb.rpc("get_alternatives_cache", { p_cache_key: cacheKey });
+  const cached = Array.isArray(cachedRows) && cachedRows.length ? cachedRows[0] : null;
   if (cached && new Date(cached.expires_at) > new Date()) {
     return Response.json({ ...cached.result, cached: true }, { headers: cors });
   }
@@ -106,12 +103,11 @@ Deno.serve(async (req) => {
     cached: false,
   };
 
-  await sb.from("find_alternatives_cache").upsert({
-    cache_key: cacheKey,
-    drug_id,
-    result,
-    created_at: new Date().toISOString(),
-    expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+  await sb.rpc("upsert_alternatives_cache", {
+    p_cache_key: cacheKey,
+    p_drug_id: drug_id,
+    p_result: result,
+    p_expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
   });
 
   logEvent({ function_name: "find-alternatives", status: "success",
