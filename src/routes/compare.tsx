@@ -336,9 +336,13 @@ function ComparePage() {
 
             <div className="flex flex-wrap items-end gap-8">
               <Stat label="Best price" value={formatPrice(Number(cheapest?.price_cash ?? null))} tone="success" />
+              <Stat label="Highest price" value={formatPrice(Number(priciest?.price_cash ?? null))} tone="warning" />
+              {savings != null && <Stat label="You could save" value={formatPrice(savings)} tone="success" />}
               <Stat label="Median nearby" value={formatPrice(median)} />
               <Stat label="Verified results" value={String(sortedRows.length)} />
               {zip && <Stat label="ZIP" value={zip} mono />}
+            </div>
+
             </div>
           </div>
 
