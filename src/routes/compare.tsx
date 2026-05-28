@@ -159,6 +159,18 @@ function ComparePage() {
   }, [visibleRows, sort]);
 
   const cheapest = sortedRows[0];
+  const priciest = useMemo(() => {
+    const withPrice = visibleRows.filter((r) => Number(r.price_cash ?? 0) > 0);
+    if (!withPrice.length) return null;
+    return withPrice.reduce((hi, r) =>
+      Number(r.price_cash) > Number(hi.price_cash) ? r : hi
+    );
+  }, [visibleRows]);
+  const savings = useMemo(() => {
+    const lo = Number(cheapest?.price_cash ?? 0);
+    const hi = Number(priciest?.price_cash ?? 0);
+    return hi > lo && lo > 0 ? hi - lo : null;
+  }, [cheapest, priciest]);
   const median = useMemo(() => {
     if (!visibleRows.length) return null;
     const sorted = [...visibleRows]
@@ -167,6 +179,7 @@ function ComparePage() {
       .sort((a, b) => a - b);
     return sorted[Math.floor(sorted.length / 2)] ?? null;
   }, [visibleRows]);
+
 
   if (!drug_id) {
     return (
@@ -323,11 +336,14 @@ function ComparePage() {
 
             <div className="flex flex-wrap items-end gap-8">
               <Stat label="Best price" value={formatPrice(Number(cheapest?.price_cash ?? null))} tone="success" />
+              <Stat label="Highest price" value={formatPrice(Number(priciest?.price_cash ?? null))} tone="warning" />
+              {savings != null && <Stat label="You could save" value={formatPrice(savings)} tone="success" />}
               <Stat label="Median nearby" value={formatPrice(median)} />
               <Stat label="Verified results" value={String(sortedRows.length)} />
               {zip && <Stat label="ZIP" value={zip} mono />}
             </div>
           </div>
+
 
           {/* Geo radius controls */}
           <div className="mt-6 rounded-xl border border-border bg-card p-3 text-sm">
@@ -594,16 +610,19 @@ function Stat({
 }: {
   label: string;
   value: string;
-  tone?: "success";
+  tone?: "success" | "warning";
   mono?: boolean;
 }) {
+  const toneClass =
+    tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : "text-foreground";
   return (
     <div>
       <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
         {label}
       </div>
       <div
-        className={`mt-1 text-2xl font-light tracking-tight ${tone === "success" ? "text-success" : "text-foreground"} ${
+        className={`mt-1 text-2xl font-light tracking-tight ${toneClass} ${
+
           mono ? "font-mono" : ""
         }`}
         style={mono ? undefined : { fontFamily: "var(--font-display)" }}
