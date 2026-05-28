@@ -403,6 +403,24 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          bucket_key: string
+          id: number
+          occurred_at: string
+        }
+        Insert: {
+          bucket_key: string
+          id?: number
+          occurred_at?: string
+        }
+        Update: {
+          bucket_key?: string
+          id?: number
+          occurred_at?: string
+        }
+        Relationships: []
+      }
       saved_drugs: {
         Row: {
           created_at: string
@@ -434,6 +452,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      suspicious_activity: {
+        Row: {
+          created_at: string
+          details: Json
+          id: string
+          ip_address: unknown
+          kind: string
+          resolved_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          details?: Json
+          id?: string
+          ip_address?: unknown
+          kind: string
+          resolved_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: Json
+          id?: string
+          ip_address?: unknown
+          kind?: string
+          resolved_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       system_config: {
         Row: {
@@ -494,6 +542,10 @@ export type Database = {
     }
     Functions: {
       check_price_alerts: { Args: never; Returns: number }
+      check_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -534,6 +586,21 @@ export type Database = {
         | "clinician"
         | "compliance_officer"
         | "system_admin"
+      audit_action:
+        | "read"
+        | "create"
+        | "update"
+        | "delete"
+        | "login"
+        | "logout"
+        | "signup"
+        | "export"
+        | "ai_call"
+        | "rate_limit_hit"
+        | "admin_action"
+        | "data_access"
+        | "consent_change"
+        | "phi_access"
       consent_type:
         | "data_collection"
         | "ai_processing"
@@ -674,6 +741,22 @@ export const Constants = {
         "clinician",
         "compliance_officer",
         "system_admin",
+      ],
+      audit_action: [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "login",
+        "logout",
+        "signup",
+        "export",
+        "ai_call",
+        "rate_limit_hit",
+        "admin_action",
+        "data_access",
+        "consent_change",
+        "phi_access",
       ],
       consent_type: [
         "data_collection",
