@@ -26,6 +26,7 @@ const columns = [
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
       { label: "HIPAA notice", href: "/hipaa" },
+      { label: "Data sources", href: "/data-sources" },
     ],
   },
 ];
