@@ -72,19 +72,11 @@ function mockParse(fileName: string): Parsed {
   const idx = fileName.length % DRUG_POOL.length;
   return { prescriber: "Dr. M. Patel, MD", drugs: [DRUG_POOL[idx]] };
 }
-
-
-function estimateCopay(cashPrice: number, tier: "preferred" | "standard" | "high_deductible") {
-  if (cashPrice <= 0) return null;
-  const factors = { preferred: 0.18, standard: 0.32, high_deductible: 0.7 };
-  return Math.max(4, Math.round(cashPrice * factors[tier]));
-}
-
 function UploadPrescriptionPage() {
   const [file, setFile] = useState<File | null>(null);
   const [parsing, setParsing] = useState(false);
   const [result, setResult] = useState<Parsed | null>(null);
-  const [insuranceOpen, setInsuranceOpen] = useState(false);
+  const [insuranceOpen, setInsuranceOpen] = useState(true);
   const [insurance, setInsurance] = useState<{
     provider: string;
     memberId: string;
@@ -92,11 +84,39 @@ function UploadPrescriptionPage() {
     applied: boolean;
   }>({ provider: "", memberId: "", tier: "standard", applied: false });
 
+  const removeDrug = (idx: number) => {
+    if (!result) return;
+    const next = result.drugs.filter((_, i) => i !== idx);
+    if (next.length === 0) {
+      toast.info("All drugs removed — add one to compare prices");
+    }
+    setResult({ ...result, drugs: next });
+  };
+
+  const addDrug = (d: ParsedDrug) => {
+    if (!result) return;
+    if (result.drugs.some((x) => x.drug.toLowerCase() === d.drug.toLowerCase())) {
+      toast.error(`${d.drug} is already in the list`);
+      return;
+    }
+    setResult({ ...result, drugs: [...result.drugs, d] });
+    toast.success(`Added ${d.drug}`);
+  };
+
   const handleFile = (f: File | null) => {
     if (!f) return;
     if (f.size > 8 * 1024 * 1024) return toast.error("File too large (max 8 MB)");
     setFile(f);
     setResult(null);
+    setParsing(true);
+    setTimeout(() => {
+      const parsed = mockParse(f.name);
+      setResult(parsed);
+      setParsing(false);
+      toast.success(`Found ${parsed.drugs.length} drug${parsed.drugs.length > 1 ? "s" : ""} — comparing prices now`);
+    }, 1100);
+  };
+
     setParsing(true);
     setTimeout(() => {
       const parsed = mockParse(f.name);
