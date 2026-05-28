@@ -579,6 +579,20 @@ export type Database = {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
       }
+      count_ai_explanations_since: {
+        Args: { p_exclude_model?: string; p_since: string }
+        Returns: number
+      }
+      get_ai_explanation_cache: {
+        Args: { p_cache_key: string; p_since: string }
+        Returns: {
+          citations: Json
+          created_at: string
+          explanation_text: string
+          id: string
+          model_used: string
+        }[]
+      }
       get_alternatives_cache: {
         Args: { p_cache_key: string }
         Returns: {
@@ -592,6 +606,24 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      insert_ai_explanation: {
+        Args: {
+          p_cache_key: string
+          p_citations: Json
+          p_drug_id: string
+          p_explanation_text: string
+          p_latency_ms: number
+          p_model_used: string
+          p_pharmacy_a_id: string
+          p_pharmacy_b_id: string
+          p_price_a: number
+          p_price_b: number
+          p_tokens_in: number
+          p_tokens_out: number
+          p_user_id: string
+        }
+        Returns: string
       }
       insert_rag_document: {
         Args: { p_content: string; p_embedding: string; p_topic: string }
