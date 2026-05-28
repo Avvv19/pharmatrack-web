@@ -1,0 +1,1 @@
+ALTER VIEW public.drugs_with_nadac SET (security_invoker = true);
