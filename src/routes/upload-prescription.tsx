@@ -188,18 +188,24 @@ function UploadPrescriptionPage() {
           </div>
         </div>
 
-        {/* Insurance toggle */}
-        {result && (
-          <InsurancePanel
-            open={insuranceOpen}
-            setOpen={setInsuranceOpen}
-            insurance={insurance}
-            setInsurance={setInsurance}
-          />
-        )}
-
         {/* Per-drug live results */}
         {result && (
+          <section className="mt-8 space-y-6">
+            {result.drugs.map((d, i) => (
+              <DrugResult
+                key={`${d.drug}-${i}`}
+                parsed={d}
+                insurance={insurance.applied ? insurance : null}
+              />
+            ))}
+          </section>
+        )}
+
+        {/* Bundle summary: best single pharmacy vs cheapest split */}
+        {result && result.drugs.length >= 2 && (
+          <BundleSummary drugs={result.drugs} />
+        )}
+
           <section className="mt-8 space-y-6">
             {result.drugs.map((d, i) => (
               <DrugResult
