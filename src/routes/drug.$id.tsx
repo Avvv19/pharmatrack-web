@@ -123,10 +123,10 @@ function DrugDetailPage() {
                 <Stat label="Median market" value={formatPrice(stats.avg)} />
                 <Stat label="Highest price" value={formatPrice(stats.max)} />
                 <Stat label="Potential savings" value={`${stats.savings}%`} accent />
+              </div>
             )}
 
             <WholesaleInsuranceWidget drugId={id} marketLow={stats?.min} />
-            )}
 
             {/* Spread bar */}
             {stats && (
