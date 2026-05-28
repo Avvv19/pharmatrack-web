@@ -98,6 +98,36 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_sales: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          message: string | null
+          org_type: string | null
+          organization: string
+          work_email: string
+        }
+        Insert: {
+          created_at?: string
+          full_name: string
+          id?: string
+          message?: string | null
+          org_type?: string | null
+          organization: string
+          work_email: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          message?: string | null
+          org_type?: string | null
+          organization?: string
+          work_email?: string
+        }
+        Relationships: []
+      }
       drugs: {
         Row: {
           brand_name: string | null
@@ -320,6 +350,63 @@ export type Database = {
           phone?: string | null
           state?: string | null
           zip?: string | null
+        }
+        Relationships: []
+      }
+      price_anomalies: {
+        Row: {
+          anomaly_type: string
+          details: Json
+          detected_at: string
+          drug_id: string
+          id: string
+          pharmacy_id: string | null
+          resolved: boolean
+        }
+        Insert: {
+          anomaly_type: string
+          details?: Json
+          detected_at?: string
+          drug_id: string
+          id?: string
+          pharmacy_id?: string | null
+          resolved?: boolean
+        }
+        Update: {
+          anomaly_type?: string
+          details?: Json
+          detected_at?: string
+          drug_id?: string
+          id?: string
+          pharmacy_id?: string | null
+          resolved?: boolean
+        }
+        Relationships: []
+      }
+      price_snapshots: {
+        Row: {
+          drug_id: string
+          id: string
+          pharmacy_id: string
+          price_cash: number | null
+          snapshot_at: string
+          trust_score: number | null
+        }
+        Insert: {
+          drug_id: string
+          id?: string
+          pharmacy_id: string
+          price_cash?: number | null
+          snapshot_at?: string
+          trust_score?: number | null
+        }
+        Update: {
+          drug_id?: string
+          id?: string
+          pharmacy_id?: string
+          price_cash?: number | null
+          snapshot_at?: string
+          trust_score?: number | null
         }
         Relationships: []
       }

@@ -22,17 +22,20 @@ import { Route as HipaaRouteImport } from './routes/hipaa'
 import { Route as FormularyRouteImport } from './routes/formulary'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as B2bRouteImport } from './routes/b2b'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiRouteImport } from './routes/api'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DrugIdRouteImport } from './routes/drug.$id'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
 import { Route as AuthenticatedEnterpriseRouteImport } from './routes/_authenticated/enterprise'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminDiagnosticsRouteImport } from './routes/_authenticated/admin.diagnostics'
+import { Route as AuthenticatedAdminDataQualityRouteImport } from './routes/_authenticated/admin.data-quality'
 import { Route as ApiPublicAiExplainPriceRouteImport } from './routes/api/public/ai/explain-price'
 
 const UploadPrescriptionRoute = UploadPrescriptionRouteImport.update({
@@ -100,6 +103,11 @@ const CompareRoute = CompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const B2bRoute = B2bRouteImport.update({
+  id: '/b2b',
+  path: '/b2b',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -129,6 +137,11 @@ const DrugIdRoute = DrugIdRouteImport.update({
   path: '/drug/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedPharmacyRoute = AuthenticatedPharmacyRouteImport.update({
   id: '/pharmacy',
   path: '/pharmacy',
@@ -155,6 +168,12 @@ const AuthenticatedAdminDiagnosticsRoute =
     path: '/diagnostics',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminDataQualityRoute =
+  AuthenticatedAdminDataQualityRouteImport.update({
+    id: '/data-quality',
+    path: '/data-quality',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const ApiPublicAiExplainPriceRoute = ApiPublicAiExplainPriceRouteImport.update({
   id: '/public/ai/explain-price',
   path: '/public/ai/explain-price',
@@ -166,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/api': typeof ApiRouteWithChildren
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRoute
   '/compare': typeof CompareRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulary': typeof FormularyRoute
@@ -183,7 +203,9 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enterprise': typeof AuthenticatedEnterpriseRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/drug/$id': typeof DrugIdRoute
+  '/admin/data-quality': typeof AuthenticatedAdminDataQualityRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/api/public/ai/explain-price': typeof ApiPublicAiExplainPriceRoute
 }
@@ -192,6 +214,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/api': typeof ApiRouteWithChildren
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRoute
   '/compare': typeof CompareRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulary': typeof FormularyRoute
@@ -209,7 +232,9 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enterprise': typeof AuthenticatedEnterpriseRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/drug/$id': typeof DrugIdRoute
+  '/admin/data-quality': typeof AuthenticatedAdminDataQualityRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/api/public/ai/explain-price': typeof ApiPublicAiExplainPriceRoute
 }
@@ -220,6 +245,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/api': typeof ApiRouteWithChildren
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRoute
   '/compare': typeof CompareRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulary': typeof FormularyRoute
@@ -237,7 +263,9 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/enterprise': typeof AuthenticatedEnterpriseRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/drug/$id': typeof DrugIdRoute
+  '/_authenticated/admin/data-quality': typeof AuthenticatedAdminDataQualityRoute
   '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/api/public/ai/explain-price': typeof ApiPublicAiExplainPriceRoute
 }
@@ -248,6 +276,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/api'
     | '/auth'
+    | '/b2b'
     | '/compare'
     | '/forgot-password'
     | '/formulary'
@@ -265,7 +294,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/enterprise'
     | '/pharmacy'
+    | '/settings'
     | '/drug/$id'
+    | '/admin/data-quality'
     | '/admin/diagnostics'
     | '/api/public/ai/explain-price'
   fileRoutesByTo: FileRoutesByTo
@@ -274,6 +305,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/api'
     | '/auth'
+    | '/b2b'
     | '/compare'
     | '/forgot-password'
     | '/formulary'
@@ -291,7 +323,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/enterprise'
     | '/pharmacy'
+    | '/settings'
     | '/drug/$id'
+    | '/admin/data-quality'
     | '/admin/diagnostics'
     | '/api/public/ai/explain-price'
   id:
@@ -301,6 +335,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/api'
     | '/auth'
+    | '/b2b'
     | '/compare'
     | '/forgot-password'
     | '/formulary'
@@ -318,7 +353,9 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/enterprise'
     | '/_authenticated/pharmacy'
+    | '/_authenticated/settings'
     | '/drug/$id'
+    | '/_authenticated/admin/data-quality'
     | '/_authenticated/admin/diagnostics'
     | '/api/public/ai/explain-price'
   fileRoutesById: FileRoutesById
@@ -329,6 +366,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ApiRoute: typeof ApiRouteWithChildren
   AuthRoute: typeof AuthRoute
+  B2bRoute: typeof B2bRoute
   CompareRoute: typeof CompareRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FormularyRoute: typeof FormularyRoute
@@ -438,6 +476,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/b2b': {
+      id: '/b2b'
+      path: '/b2b'
+      fullPath: '/b2b'
+      preLoaderRoute: typeof B2bRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -480,6 +525,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DrugIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/pharmacy': {
       id: '/_authenticated/pharmacy'
       path: '/pharmacy'
@@ -515,6 +567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDiagnosticsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/data-quality': {
+      id: '/_authenticated/admin/data-quality'
+      path: '/data-quality'
+      fullPath: '/admin/data-quality'
+      preLoaderRoute: typeof AuthenticatedAdminDataQualityRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/api/public/ai/explain-price': {
       id: '/api/public/ai/explain-price'
       path: '/public/ai/explain-price'
@@ -526,10 +585,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminDataQualityRoute: typeof AuthenticatedAdminDataQualityRoute
   AuthenticatedAdminDiagnosticsRoute: typeof AuthenticatedAdminDiagnosticsRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminDataQualityRoute: AuthenticatedAdminDataQualityRoute,
   AuthenticatedAdminDiagnosticsRoute: AuthenticatedAdminDiagnosticsRoute,
 }
 
@@ -541,6 +602,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEnterpriseRoute: typeof AuthenticatedEnterpriseRoute
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -548,6 +610,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEnterpriseRoute: AuthenticatedEnterpriseRoute,
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -570,6 +633,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ApiRoute: ApiRouteWithChildren,
   AuthRoute: AuthRoute,
+  B2bRoute: B2bRoute,
   CompareRoute: CompareRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FormularyRoute: FormularyRoute,
