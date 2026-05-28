@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,20 @@ import { supabase } from "@/integrations/supabase/client";
 type Check = { name: string; status: "pass" | "fail" | "warn" | "skip"; detail: string; expected: unknown; actual: unknown };
 type Report = { summary: { total: number; pass: number; fail: number; warn: number; skip: number }; checks: Check[]; generated_at: string };
 
+async function requireSystemAdmin() {
+  const { data: userRes } = await supabase.auth.getUser();
+  if (!userRes?.user) throw redirect({ to: "/auth" });
+  const { data } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userRes.user.id)
+    .eq("role", "system_admin")
+    .maybeSingle();
+  if (!data) throw redirect({ to: "/dashboard" });
+}
+
 export const Route = createFileRoute("/_authenticated/admin/diagnostics")({
+  beforeLoad: requireSystemAdmin,
   head: () => ({ meta: [{ title: "System Diagnostics — PharmaTrack AI" }, { name: "robots", content: "noindex" }] }),
   component: DiagnosticsPage,
 });
