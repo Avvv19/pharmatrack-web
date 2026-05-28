@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { TrustBadge } from "@/components/trust-badge";
 import { SaveAlertActions } from "@/components/save-alert-actions";
+import { AlternativesPanel } from "@/components/alternatives-panel";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/trust";
 
@@ -200,6 +201,10 @@ function DrugDetailPage() {
                   No pricing data available yet for this drug.
                 </div>
               )}
+            </div>
+
+            <div className="mt-8">
+              <AlternativesPanel drugId={id} />
             </div>
 
             <div className="mt-12 flex items-start gap-3 rounded-lg border border-border/60 bg-secondary/40 p-5 text-xs text-muted-foreground">
