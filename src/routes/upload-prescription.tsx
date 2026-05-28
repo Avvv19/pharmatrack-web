@@ -75,6 +75,13 @@ function mockParse(fileName: string): Parsed {
   const idx = fileName.length % DRUG_POOL.length;
   return { prescriber: "Dr. M. Patel, MD", drugs: [DRUG_POOL[idx]] };
 }
+
+function estimateCopay(cashPrice: number, tier: "preferred" | "standard" | "high_deductible") {
+  if (cashPrice <= 0) return null;
+  const factors = { preferred: 0.18, standard: 0.32, high_deductible: 0.7 };
+  return Math.max(4, Math.round(cashPrice * factors[tier]));
+}
+
 function UploadPrescriptionPage() {
   const [file, setFile] = useState<File | null>(null);
   const [parsing, setParsing] = useState(false);
