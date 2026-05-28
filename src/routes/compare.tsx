@@ -610,16 +610,19 @@ function Stat({
 }: {
   label: string;
   value: string;
-  tone?: "success";
+  tone?: "success" | "warning";
   mono?: boolean;
 }) {
+  const toneClass =
+    tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : "text-foreground";
   return (
     <div>
       <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
         {label}
       </div>
       <div
-        className={`mt-1 text-2xl font-light tracking-tight ${tone === "success" ? "text-success" : "text-foreground"} ${
+        className={`mt-1 text-2xl font-light tracking-tight ${toneClass} ${
+
           mono ? "font-mono" : ""
         }`}
         style={mono ? undefined : { fontFamily: "var(--font-display)" }}
