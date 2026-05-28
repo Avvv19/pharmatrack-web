@@ -49,22 +49,30 @@ type Parsed = {
   drugs: ParsedDrug[];
 };
 
-// Mock OCR — returns 1-3 drugs that exist in the DB so live compare returns rows.
+const DRUG_POOL: ParsedDrug[] = [
+  { drug: "Amoxicillin", strength: "500 mg", quantity: 21, refills: 0 },
+  { drug: "Atorvastatin", strength: "20 mg", quantity: 30, refills: 5 },
+  { drug: "Metformin", strength: "500 mg", quantity: 60, refills: 5 },
+  { drug: "Lisinopril", strength: "10 mg", quantity: 30, refills: 5 },
+  { drug: "Sertraline", strength: "50 mg", quantity: 30, refills: 3 },
+  { drug: "Amlodipine", strength: "5 mg", quantity: 30, refills: 5 },
+  { drug: "Omeprazole", strength: "20 mg", quantity: 30, refills: 3 },
+  { drug: "Levothyroxine", strength: "50 mcg", quantity: 30, refills: 5 },
+];
+
+// Mock OCR — most real prescriptions are a single drug. Match name from filename
+// when possible; otherwise default to one drug from the pool.
 function mockParse(fileName: string): Parsed {
-  const pool: ParsedDrug[] = [
-    { drug: "Atorvastatin", strength: "20 mg", quantity: 30, refills: 5 },
-    { drug: "Metformin", strength: "500 mg", quantity: 60, refills: 5 },
-    { drug: "Lisinopril", strength: "10 mg", quantity: 30, refills: 5 },
-    { drug: "Sertraline", strength: "50 mg", quantity: 30, refills: 3 },
-    { drug: "Amlodipine", strength: "5 mg", quantity: 30, refills: 5 },
-  ];
-  const seed = fileName.length;
-  const count = (seed % 3) + 1; // 1-3 drugs
-  const start = seed % pool.length;
-  const drugs: ParsedDrug[] = [];
-  for (let i = 0; i < count; i++) drugs.push(pool[(start + i) % pool.length]);
-  return { prescriber: "Dr. M. Patel, MD", drugs };
+  const lower = fileName.toLowerCase();
+  const matches = DRUG_POOL.filter((d) => lower.includes(d.drug.toLowerCase()));
+  if (matches.length > 0) {
+    return { prescriber: "Dr. M. Patel, MD", drugs: matches };
+  }
+  // Default: ONE drug (deterministic by filename length)
+  const idx = fileName.length % DRUG_POOL.length;
+  return { prescriber: "Dr. M. Patel, MD", drugs: [DRUG_POOL[idx]] };
 }
+
 
 function estimateCopay(cashPrice: number, tier: "preferred" | "standard" | "high_deductible") {
   if (cashPrice <= 0) return null;
