@@ -32,6 +32,7 @@ import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedEnterpriseRouteImport } from './routes/_authenticated/enterprise'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminDiagnosticsRouteImport } from './routes/_authenticated/admin.diagnostics'
 import { Route as ApiPublicAiExplainPriceRouteImport } from './routes/api/public/ai/explain-price'
 
 const UploadPrescriptionRoute = UploadPrescriptionRouteImport.update({
@@ -148,6 +149,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminDiagnosticsRoute =
+  AuthenticatedAdminDiagnosticsRouteImport.update({
+    id: '/diagnostics',
+    path: '/diagnostics',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const ApiPublicAiExplainPriceRoute = ApiPublicAiExplainPriceRouteImport.update({
   id: '/public/ai/explain-price',
   path: '/public/ai/explain-price',
@@ -172,11 +179,12 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/upload-prescription': typeof UploadPrescriptionRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enterprise': typeof AuthenticatedEnterpriseRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/drug/$id': typeof DrugIdRoute
+  '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/api/public/ai/explain-price': typeof ApiPublicAiExplainPriceRoute
 }
 export interface FileRoutesByTo {
@@ -197,11 +205,12 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/upload-prescription': typeof UploadPrescriptionRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enterprise': typeof AuthenticatedEnterpriseRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/drug/$id': typeof DrugIdRoute
+  '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/api/public/ai/explain-price': typeof ApiPublicAiExplainPriceRoute
 }
 export interface FileRoutesById {
@@ -224,11 +233,12 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/upload-prescription': typeof UploadPrescriptionRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/enterprise': typeof AuthenticatedEnterpriseRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
   '/drug/$id': typeof DrugIdRoute
+  '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/api/public/ai/explain-price': typeof ApiPublicAiExplainPriceRoute
 }
 export interface FileRouteTypes {
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/enterprise'
     | '/pharmacy'
     | '/drug/$id'
+    | '/admin/diagnostics'
     | '/api/public/ai/explain-price'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/enterprise'
     | '/pharmacy'
     | '/drug/$id'
+    | '/admin/diagnostics'
     | '/api/public/ai/explain-price'
   id:
     | '__root__'
@@ -307,6 +319,7 @@ export interface FileRouteTypes {
     | '/_authenticated/enterprise'
     | '/_authenticated/pharmacy'
     | '/drug/$id'
+    | '/_authenticated/admin/diagnostics'
     | '/api/public/ai/explain-price'
   fileRoutesById: FileRoutesById
 }
@@ -495,6 +508,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/diagnostics': {
+      id: '/_authenticated/admin/diagnostics'
+      path: '/diagnostics'
+      fullPath: '/admin/diagnostics'
+      preLoaderRoute: typeof AuthenticatedAdminDiagnosticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/api/public/ai/explain-price': {
       id: '/api/public/ai/explain-price'
       path: '/public/ai/explain-price'
@@ -505,15 +525,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminDiagnosticsRoute: typeof AuthenticatedAdminDiagnosticsRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminDiagnosticsRoute: AuthenticatedAdminDiagnosticsRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
 interface AuthenticatedRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEnterpriseRoute: typeof AuthenticatedEnterpriseRoute
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEnterpriseRoute: AuthenticatedEnterpriseRoute,
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
