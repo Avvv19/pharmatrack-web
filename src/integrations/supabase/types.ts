@@ -60,6 +60,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "alerts_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs_with_nadac"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "alerts_pharmacy_id_fkey"
             columns: ["pharmacy_id"]
             isOneToOne: false
@@ -257,6 +264,166 @@ export type Database = {
         }
         Relationships: []
       }
+      medicare_formulary: {
+        Row: {
+          created_at: string
+          drug_id: string | null
+          effective_year: number
+          id: string
+          plan_id: string | null
+          prior_authorization: boolean
+          quantity_limit: boolean
+          rxnorm_cui: string | null
+          step_therapy: boolean
+          tier_label: string | null
+          tier_level: number | null
+        }
+        Insert: {
+          created_at?: string
+          drug_id?: string | null
+          effective_year: number
+          id?: string
+          plan_id?: string | null
+          prior_authorization?: boolean
+          quantity_limit?: boolean
+          rxnorm_cui?: string | null
+          step_therapy?: boolean
+          tier_label?: string | null
+          tier_level?: number | null
+        }
+        Update: {
+          created_at?: string
+          drug_id?: string | null
+          effective_year?: number
+          id?: string
+          plan_id?: string | null
+          prior_authorization?: boolean
+          quantity_limit?: boolean
+          rxnorm_cui?: string | null
+          step_therapy?: boolean
+          tier_label?: string | null
+          tier_level?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medicare_formulary_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medicare_formulary_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs_with_nadac"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medicare_formulary_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "medicare_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medicare_plans: {
+        Row: {
+          contract_id: string
+          created_at: string
+          effective_year: number
+          id: string
+          is_active: boolean
+          organization_name: string | null
+          plan_id: string
+          plan_name: string
+          plan_type: string | null
+          state_coverage: string[] | null
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          effective_year: number
+          id?: string
+          is_active?: boolean
+          organization_name?: string | null
+          plan_id: string
+          plan_name: string
+          plan_type?: string | null
+          state_coverage?: string[] | null
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          effective_year?: number
+          id?: string
+          is_active?: boolean
+          organization_name?: string | null
+          plan_id?: string
+          plan_name?: string
+          plan_type?: string | null
+          state_coverage?: string[] | null
+        }
+        Relationships: []
+      }
+      nadac_prices: {
+        Row: {
+          classification: string | null
+          created_at: string
+          drug_id: string | null
+          effective_date: string
+          id: string
+          nadac_per_unit: number
+          ndc_code: string
+          ndc_description: string | null
+          otc: boolean | null
+          pricing_type: string | null
+          pricing_unit: string | null
+        }
+        Insert: {
+          classification?: string | null
+          created_at?: string
+          drug_id?: string | null
+          effective_date: string
+          id?: string
+          nadac_per_unit: number
+          ndc_code: string
+          ndc_description?: string | null
+          otc?: boolean | null
+          pricing_type?: string | null
+          pricing_unit?: string | null
+        }
+        Update: {
+          classification?: string | null
+          created_at?: string
+          drug_id?: string | null
+          effective_date?: string
+          id?: string
+          nadac_per_unit?: number
+          ndc_code?: string
+          ndc_description?: string | null
+          otc?: boolean | null
+          pricing_type?: string | null
+          pricing_unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nadac_prices_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nadac_prices_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs_with_nadac"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           created_at: string
@@ -305,16 +472,24 @@ export type Database = {
           chain_name: string | null
           city: string | null
           created_at: string
+          data_source: string | null
+          enumeration_date: string | null
+          future_geocode_queue: boolean | null
           hours: string | null
           hours_jsonb: Json | null
           id: string
           is_active: boolean
+          last_verified_at: string | null
           latitude: number | null
           longitude: number | null
           name: string
+          npi: string | null
           npi_number: string | null
           phone: string | null
           state: string | null
+          status: string | null
+          taxonomy_code: string | null
+          taxonomy_description: string | null
           zip: string | null
         }
         Insert: {
@@ -322,16 +497,24 @@ export type Database = {
           chain_name?: string | null
           city?: string | null
           created_at?: string
+          data_source?: string | null
+          enumeration_date?: string | null
+          future_geocode_queue?: boolean | null
           hours?: string | null
           hours_jsonb?: Json | null
           id?: string
           is_active?: boolean
+          last_verified_at?: string | null
           latitude?: number | null
           longitude?: number | null
           name: string
+          npi?: string | null
           npi_number?: string | null
           phone?: string | null
           state?: string | null
+          status?: string | null
+          taxonomy_code?: string | null
+          taxonomy_description?: string | null
           zip?: string | null
         }
         Update: {
@@ -339,16 +522,24 @@ export type Database = {
           chain_name?: string | null
           city?: string | null
           created_at?: string
+          data_source?: string | null
+          enumeration_date?: string | null
+          future_geocode_queue?: boolean | null
           hours?: string | null
           hours_jsonb?: Json | null
           id?: string
           is_active?: boolean
+          last_verified_at?: string | null
           latitude?: number | null
           longitude?: number | null
           name?: string
+          npi?: string | null
           npi_number?: string | null
           phone?: string | null
           state?: string | null
+          status?: string | null
+          taxonomy_code?: string | null
+          taxonomy_description?: string | null
           zip?: string | null
         }
         Relationships: []
@@ -474,6 +665,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "prices_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs_with_nadac"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "prices_pharmacy_id_fkey"
             columns: ["pharmacy_id"]
             isOneToOne: false
@@ -571,6 +769,13 @@ export type Database = {
             referencedRelation: "drugs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "saved_drugs_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs_with_nadac"
+            referencedColumns: ["id"]
+          },
         ]
       }
       suspicious_activity: {
@@ -624,6 +829,120 @@ export type Database = {
         }
         Relationships: []
       }
+      tier_copay_estimates: {
+        Row: {
+          coinsurance_high: number | null
+          coinsurance_low: number | null
+          copay_high: number | null
+          copay_low: number | null
+          created_at: string
+          effective_year: number
+          id: string
+          notes: string | null
+          plan_type: string
+          source_url: string | null
+          tier_label: string
+          tier_level: number
+        }
+        Insert: {
+          coinsurance_high?: number | null
+          coinsurance_low?: number | null
+          copay_high?: number | null
+          copay_low?: number | null
+          created_at?: string
+          effective_year: number
+          id?: string
+          notes?: string | null
+          plan_type: string
+          source_url?: string | null
+          tier_label: string
+          tier_level: number
+        }
+        Update: {
+          coinsurance_high?: number | null
+          coinsurance_low?: number | null
+          copay_high?: number | null
+          copay_low?: number | null
+          created_at?: string
+          effective_year?: number
+          id?: string
+          notes?: string | null
+          plan_type?: string
+          source_url?: string | null
+          tier_label?: string
+          tier_level?: number
+        }
+        Relationships: []
+      }
+      transparent_pharmacy_prices: {
+        Row: {
+          cash_price: number
+          created_at: string
+          drug_id: string | null
+          drug_name_at_source: string
+          id: string
+          in_stock: boolean
+          last_verified_at: string
+          ndc_code: string | null
+          pharmacy_source: string
+          prescription_required: boolean
+          quantity: number | null
+          shipping_cost: number | null
+          source_url: string | null
+          strength: string | null
+          total_price: number | null
+        }
+        Insert: {
+          cash_price: number
+          created_at?: string
+          drug_id?: string | null
+          drug_name_at_source: string
+          id?: string
+          in_stock?: boolean
+          last_verified_at?: string
+          ndc_code?: string | null
+          pharmacy_source: string
+          prescription_required?: boolean
+          quantity?: number | null
+          shipping_cost?: number | null
+          source_url?: string | null
+          strength?: string | null
+          total_price?: number | null
+        }
+        Update: {
+          cash_price?: number
+          created_at?: string
+          drug_id?: string | null
+          drug_name_at_source?: string
+          id?: string
+          in_stock?: boolean
+          last_verified_at?: string
+          ndc_code?: string | null
+          pharmacy_source?: string
+          prescription_required?: boolean
+          quantity?: number | null
+          shipping_cost?: number | null
+          source_url?: string | null
+          strength?: string | null
+          total_price?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transparent_pharmacy_prices_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transparent_pharmacy_prices_drug_id_fkey"
+            columns: ["drug_id"]
+            isOneToOne: false
+            referencedRelation: "drugs_with_nadac"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -647,6 +966,30 @@ export type Database = {
       }
     }
     Views: {
+      drugs_with_nadac: {
+        Row: {
+          brand_name: string | null
+          created_at: string | null
+          dea_schedule: string | null
+          description: string | null
+          dosage_form: string | null
+          fda_approval_date: string | null
+          generic_name: string | null
+          id: string | null
+          is_generic: boolean | null
+          latest_nadac: number | null
+          manufacturer: string | null
+          metadata: Json | null
+          nadac_classification: string | null
+          nadac_effective_date: string | null
+          nadac_pricing_unit: string | null
+          ndc_code: string | null
+          rxnorm_cui: string | null
+          strength: string | null
+          therapeutic_class: string | null
+        }
+        Relationships: []
+      }
       email_health_today: {
         Row: {
           daily_cap: number | null
