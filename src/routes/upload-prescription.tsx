@@ -403,10 +403,7 @@ function DrugResult({
     },
   });
 
-  const drugName = drug?.generic_name ?? parsed.drug;
-  const brandAka = drug?.brand_name && drug.brand_name.toLowerCase() !== (drug?.generic_name ?? "").toLowerCase()
-    ? drug.brand_name
-    : null;
+  const stats = useMemo(() => {
 
     if (!prices?.length) return null;
     const cash = prices.map((p) => Number(p.price_cash)).filter((n) => n > 0);
