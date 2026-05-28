@@ -120,14 +120,7 @@ function UploadPrescriptionPage() {
     }, 1100);
   };
 
-    setParsing(true);
-    setTimeout(() => {
-      const parsed = mockParse(f.name);
-      setResult(parsed);
-      setParsing(false);
-      toast.success(`Found ${parsed.drugs.length} drug${parsed.drugs.length > 1 ? "s" : ""} — comparing prices now`);
-    }, 1100);
-  };
+
 
   return (
     <div className="min-h-screen bg-background">
