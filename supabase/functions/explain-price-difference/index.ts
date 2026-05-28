@@ -182,15 +182,11 @@ Deno.serve(async (req) => {
 
   // --- Cache hit (24h) ---
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { data: cached } = await admin
-    .schema("observability")
-    .from("ai_explanations")
-    .select("id, explanation_text, citations, model_used, created_at")
-    .eq("cache_key", cacheKey)
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: cachedRows } = await admin.rpc("get_ai_explanation_cache", {
+    p_cache_key: cacheKey,
+    p_since: since,
+  });
+  const cached = Array.isArray(cachedRows) && cachedRows.length > 0 ? cachedRows[0] : null;
 
   if (cached) {
     return jsonResponse({
@@ -206,20 +202,19 @@ Deno.serve(async (req) => {
   // --- Daily call cap ---
   const todayStart = new Date();
   todayStart.setUTCHours(0, 0, 0, 0);
-  const [{ count: callsToday }, { data: capRow }] = await Promise.all([
-    admin
-      .schema("observability")
-      .from("ai_explanations")
-      .select("id", { count: "exact", head: true })
-      .gte("created_at", todayStart.toISOString())
-      .neq("model_used", "cap_reached"),
+  const [{ data: callsToday }, { data: capRow }] = await Promise.all([
+    admin.rpc("count_ai_explanations_since", {
+      p_since: todayStart.toISOString(),
+      p_exclude_model: "cap_reached",
+    }),
     admin.from("system_config").select("value").eq("key", "ai_daily_call_cap").maybeSingle(),
   ]);
+
 
   const cap = (capRow?.value as { limit?: number; warning_threshold?: number } | null) ?? null;
   const limit = cap?.limit ?? 200;
   const warn = cap?.warning_threshold ?? 150;
-  const used = callsToday ?? 0;
+  const used = Number(callsToday ?? 0);
   if (used >= warn && used < limit) {
     console.warn(JSON.stringify({ event: "ai_cap_warning", used, limit, warn }));
   }
@@ -247,7 +242,8 @@ Deno.serve(async (req) => {
 
   const drugName = `${drug.brand_name ?? drug.generic_name}${drug.strength ? " " + drug.strength : ""}`.trim();
 
-  // Helper: insert audit row.
+  // Helper: insert audit row via SECURITY DEFINER RPC (observability schema
+  // is not exposed to PostgREST, so cross-schema .schema().insert() fails silently).
   const logRow = async (
     parsed: ParsedExplanation,
     modelUsed: string,
@@ -255,30 +251,25 @@ Deno.serve(async (req) => {
     tokensOut: number | null,
   ) => {
     const latencyMs = Date.now() - startedAt;
-    const { data: ins, error: insErr } = await admin
-      .schema("observability")
-      .from("ai_explanations")
-      .insert({
-        user_id: userId,
-        drug_id,
-        pharmacy_a_id,
-        pharmacy_b_id,
-        price_a: priceA,
-        price_b: priceB,
-        explanation_text: parsed.explanation,
-        citations: parsed.citations,
-        model_used: modelUsed,
-        tokens_in: tokensIn,
-        tokens_out: tokensOut,
-        latency_ms: latencyMs,
-        cached: false,
-        cache_key: cacheKey,
-      })
-      .select("id")
-      .single();
+    const { data: traceId, error: insErr } = await admin.rpc("insert_ai_explanation", {
+      p_user_id: userId,
+      p_drug_id: drug_id,
+      p_pharmacy_a_id: pharmacy_a_id,
+      p_pharmacy_b_id: pharmacy_b_id,
+      p_price_a: priceA,
+      p_price_b: priceB,
+      p_explanation_text: parsed.explanation,
+      p_citations: parsed.citations,
+      p_model_used: modelUsed,
+      p_tokens_in: tokensIn,
+      p_tokens_out: tokensOut,
+      p_latency_ms: latencyMs,
+      p_cache_key: cacheKey,
+    });
     if (insErr) console.error("ai_explanations insert error", insErr);
-    return { trace_id: ins?.id ?? null, latencyMs };
+    return { trace_id: (traceId as string | null) ?? null, latencyMs };
   };
+
 
   // --- Cap reached → fallback, log as cap_reached ---
   if (used >= limit) {
