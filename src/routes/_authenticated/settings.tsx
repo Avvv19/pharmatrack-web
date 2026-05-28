@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 });
 
 function SettingsPage() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -68,7 +68,7 @@ function SettingsPage() {
       ]);
       // Auth user deletion requires admin — we sign them out and surface instructions.
       toast.success("Your data was deleted. Email support@pharmatrack.ai to fully remove your auth record.");
-      await signOut();
+      await supabase.auth.signOut();
       navigate({ to: "/" });
     } catch (e) {
       toast.error("Account deletion failed.");
