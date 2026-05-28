@@ -342,9 +342,8 @@ function ComparePage() {
               <Stat label="Verified results" value={String(sortedRows.length)} />
               {zip && <Stat label="ZIP" value={zip} mono />}
             </div>
-
-            </div>
           </div>
+
 
           {/* Geo radius controls */}
           <div className="mt-6 rounded-xl border border-border bg-card p-3 text-sm">
