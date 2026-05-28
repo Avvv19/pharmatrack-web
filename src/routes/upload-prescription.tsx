@@ -990,3 +990,97 @@ function BundleSummary({ drugs }: { drugs: ParsedDrug[] }) {
   );
 }
 
+/* ---------- Add drug form (manual entry) ---------- */
+
+function AddDrugForm({
+  onAdd,
+  existing,
+}: {
+  onAdd: (d: ParsedDrug) => void;
+  existing: ParsedDrug[];
+}) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [strength, setStrength] = useState("");
+  const [quantity, setQuantity] = useState(30);
+
+  const submit = () => {
+    const trimmed = name.trim();
+    if (trimmed.length < 2) {
+      toast.error("Enter a drug name");
+      return;
+    }
+    onAdd({
+      drug: trimmed.charAt(0).toUpperCase() + trimmed.slice(1),
+      strength: strength.trim() || "—",
+      quantity: Number(quantity) || 30,
+      refills: 0,
+    });
+    setName("");
+    setStrength("");
+    setQuantity(30);
+    setOpen(false);
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-dashed border-border bg-background px-3 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+      >
+        <Plus className="h-3 w-3" /> Add another drug
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-2 rounded-lg border border-border bg-background p-3">
+      <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_80px_auto]">
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Drug name"
+          className="h-9 rounded-md border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+        />
+        <input
+          value={strength}
+          onChange={(e) => setStrength(e.target.value)}
+          placeholder="Strength e.g. 500 mg"
+          className="h-9 rounded-md border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+        />
+        <input
+          type="number"
+          min={1}
+          value={quantity}
+          onChange={(e) => setQuantity(Number(e.target.value))}
+          placeholder="Qty"
+          className="h-9 rounded-md border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+        />
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={submit}
+            className="h-9 rounded-full bg-foreground px-3 text-[11px] font-medium text-background hover:opacity-90"
+          >
+            Add
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="h-9 rounded-full border border-border bg-background px-3 text-[11px] text-muted-foreground hover:text-foreground"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+      {existing.length > 0 && (
+        <div className="mt-2 text-[10px] text-muted-foreground">
+          Already in list: {existing.map((d) => d.drug).join(", ")}
+        </div>
+      )}
+    </div>
+  );
+}
+
