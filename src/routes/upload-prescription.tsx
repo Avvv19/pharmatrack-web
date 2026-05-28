@@ -15,7 +15,10 @@ import {
   Copy,
   ExternalLink,
   Pill,
+  X,
+  Plus,
 } from "lucide-react";
+
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { toast } from "sonner";
