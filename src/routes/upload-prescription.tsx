@@ -231,7 +231,6 @@ function UploadPrescriptionPage() {
                 <AddDrugForm onAdd={addDrug} existing={result.drugs} />
               </div>
 
-              </div>
             )}
           </div>
         </div>
