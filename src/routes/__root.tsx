@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Real-time US pharmaceutical pricing intelligence with deterministic trust scoring, AI explanations, and HIPAA-native compliance.",
       },
-      { property: "og:title", content: "PharmaTrack AI — Drug Pricing Intelligence" },
+      { property: "og:title", content: "PharmaTrack AI — The Bloomberg Terminal for Drug Pricing" },
       {
         property: "og:description",
         content:
@@ -90,6 +90,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "PharmaTrack AI — The Bloomberg Terminal for Drug Pricing" },
+      { name: "description", content: "Find and compare drug prices, set alerts for price drops, and get AI-powered explanations for cost variations." },
+      { property: "og:description", content: "Find and compare drug prices, set alerts for price drops, and get AI-powered explanations for cost variations." },
+      { name: "twitter:description", content: "Find and compare drug prices, set alerts for price drops, and get AI-powered explanations for cost variations." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/46fa55bd-8450-4faa-9d2e-d5b7f290a611/id-preview-c4eacfc3--c715768d-18a5-4bc4-b4e7-2249d01d0dae.lovable.app-1779941829953.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/46fa55bd-8450-4faa-9d2e-d5b7f290a611/id-preview-c4eacfc3--c715768d-18a5-4bc4-b4e7-2249d01d0dae.lovable.app-1779941829953.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
