@@ -188,9 +188,27 @@ function UploadPrescriptionPage() {
           </div>
         </div>
 
-        {/* Per-drug live results */}
+        {/* Insurance panel (between parsed Rx and results) */}
+        {result && (
+          <InsurancePanel
+            open={insuranceOpen}
+            setOpen={setInsuranceOpen}
+            insurance={insurance}
+            setInsurance={setInsurance}
+          />
+        )}
+
+        {/* Bundle summary: best single pharmacy vs cheapest split — SHOWN FIRST */}
+        {result && result.drugs.length >= 1 && (
+          <BundleSummary drugs={result.drugs} />
+        )}
+
+        {/* Per-drug live results — detailed breakdown below the bundle */}
         {result && (
           <section className="mt-8 space-y-6">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              Per-drug detail · all verified pharmacies
+            </div>
             {result.drugs.map((d, i) => (
               <DrugResult
                 key={`${d.drug}-${i}`}
@@ -200,12 +218,6 @@ function UploadPrescriptionPage() {
             ))}
           </section>
         )}
-
-        {/* Bundle summary: best single pharmacy vs cheapest split */}
-        {result && result.drugs.length >= 2 && (
-          <BundleSummary drugs={result.drugs} />
-        )}
-
 
 
         {/* Trust strip */}
