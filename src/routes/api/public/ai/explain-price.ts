@@ -9,6 +9,36 @@ export const Route = createFileRoute("/api/public/ai/explain-price")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        // Auth gate: this endpoint uses a server-side AI key (LOVABLE_API_KEY)
+        // so we must require a valid Supabase session before spending credits.
+        const authHeader = request.headers.get("authorization") ?? "";
+        if (!authHeader.toLowerCase().startsWith("bearer ")) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+        try {
+          const { createClient } = await import("@supabase/supabase-js");
+          const sb = createClient(
+            process.env.SUPABASE_URL!,
+            process.env.SUPABASE_PUBLISHABLE_KEY!,
+            { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } },
+          );
+          const { data, error } = await sb.auth.getUser();
+          if (error || !data?.user) {
+            return new Response("Unauthorized", { status: 401 });
+          }
+          // Per-user rate limit to prevent credit exhaustion by a single account.
+          const { data: allowed } = await sb.rpc("check_rate_limit", {
+            p_key: `ai_explain:${data.user.id}`,
+            p_max: 20,
+            p_window_seconds: 60,
+          });
+          if (allowed === false) {
+            return new Response("Too Many Requests", { status: 429 });
+          }
+        } catch {
+          return new Response("Unauthorized", { status: 401 });
+        }
+
         const body = (await request.json().catch(() => ({}))) as {
           drug_id?: string;
           drug_name?: string;

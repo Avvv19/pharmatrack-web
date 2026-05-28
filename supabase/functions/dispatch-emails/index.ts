@@ -161,6 +161,17 @@ Deno.serve(async (req) => {
   const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
+  // Auth gate: only callers presenting the service-role key (cron / ops) may
+  // trigger a dispatch run. This function is verify_jwt=false so cron can hit
+  // it without a user session — we enforce auth via a shared-secret header.
+  const provided =
+    req.headers.get("x-dispatch-secret") ??
+    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+    "";
+  if (!provided || provided !== SERVICE_KEY) {
+    return new Response("Forbidden", { status: 403, headers: corsHeaders });
+  }
+
   if (!RESEND_API_KEY) {
     return new Response(JSON.stringify({ error: "RESEND_API_KEY not configured" }), {
       status: 500,
