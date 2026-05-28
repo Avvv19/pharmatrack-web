@@ -579,6 +579,13 @@ export type Database = {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
       }
+      get_alternatives_cache: {
+        Args: { p_cache_key: string }
+        Returns: {
+          expires_at: string
+          result: Json
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -586,6 +593,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      insert_rag_document: {
+        Args: { p_content: string; p_embedding: string; p_topic: string }
+        Returns: string
+      }
+      list_rag_topics: { Args: never; Returns: string[] }
       match_rag_documents: {
         Args: {
           match_count?: number
@@ -624,6 +636,15 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      upsert_alternatives_cache: {
+        Args: {
+          p_cache_key: string
+          p_drug_id: string
+          p_expires_at: string
+          p_result: Json
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
