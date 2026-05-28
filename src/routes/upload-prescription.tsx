@@ -188,16 +188,6 @@ function UploadPrescriptionPage() {
           </div>
         </div>
 
-        {/* Insurance toggle */}
-        {result && (
-          <InsurancePanel
-            open={insuranceOpen}
-            setOpen={setInsuranceOpen}
-            insurance={insurance}
-            setInsurance={setInsurance}
-          />
-        )}
-
         {/* Per-drug live results */}
         {result && (
           <section className="mt-8 space-y-6">
@@ -210,6 +200,13 @@ function UploadPrescriptionPage() {
             ))}
           </section>
         )}
+
+        {/* Bundle summary: best single pharmacy vs cheapest split */}
+        {result && result.drugs.length >= 2 && (
+          <BundleSummary drugs={result.drugs} />
+        )}
+
+
 
         {/* Trust strip */}
         <div className="mt-10 grid gap-4 rounded-2xl border border-border bg-secondary/30 p-6 text-xs text-muted-foreground sm:grid-cols-3">
@@ -613,3 +610,317 @@ function Stat({
     </div>
   );
 }
+
+/* ---------- Bundle summary across all detected drugs ---------- */
+
+function BundleSummary({ drugs }: { drugs: ParsedDrug[] }) {
+  // Fetch matching drug rows in parallel
+  const drugQueries = useQueries({
+    queries: drugs.map((d) => ({
+      queryKey: ["rx-drug-lookup", d.drug],
+      queryFn: async () => {
+        const { data, error } = await supabase
+          .from("drugs")
+          .select("id, generic_name, brand_name")
+          .ilike("generic_name", `%${d.drug}%`)
+          .limit(1)
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      },
+    })),
+  });
+
+  const resolved = drugQueries.map((q, i) => ({
+    parsed: drugs[i],
+    drug: q.data,
+  }));
+
+  const priceQueries = useQueries({
+    queries: resolved.map(({ drug }) => ({
+      queryKey: ["rx-prices-bundle", drug?.id],
+      enabled: !!drug?.id,
+      queryFn: async () => {
+        const { data, error } = await supabase
+          .from("prices")
+          .select(
+            "id, price_cash, trust_score, pharmacies(id, name, chain_name, address, city, state, zip, phone)"
+          )
+          .eq("drug_id", drug!.id)
+          .order("price_cash", { ascending: true })
+          .limit(20);
+        if (error) throw error;
+        return (data ?? []).filter(
+          (p) => getTrustTier(p.trust_score as number | null) != null && Number(p.price_cash) > 0
+        );
+      },
+    })),
+  });
+
+  const loading =
+    drugQueries.some((q) => q.isLoading) || priceQueries.some((q) => q.isLoading);
+
+  const analysis = useMemo(() => {
+    const perDrugPrices = priceQueries.map((q) => q.data ?? []);
+    if (perDrugPrices.some((arr) => arr.length === 0)) return null;
+
+    // Cheapest split: lowest per drug regardless of pharmacy
+    const splitItems = perDrugPrices.map((arr, i) => {
+      const best = arr[0];
+      return {
+        drug: resolved[i].drug?.brand_name ?? resolved[i].drug?.generic_name ?? resolved[i].parsed.drug,
+        price: Number(best.price_cash),
+        pharmacy: best.pharmacies as any,
+      };
+    });
+    const splitTotal = splitItems.reduce((s, x) => s + x.price, 0);
+    const uniquePharmacies = new Set(splitItems.map((x) => (x.pharmacy as any)?.id)).size;
+
+    // Build pharmacy -> totals map (only pharmacies that have ALL drugs)
+    const drugCount = perDrugPrices.length;
+    const phCount: Record<string, number> = {};
+    const phTotals: Record<string, number> = {};
+    const phMeta: Record<string, any> = {};
+    const phBreakdown: Record<string, { drug: string; price: number }[]> = {};
+
+    perDrugPrices.forEach((arr, drugIdx) => {
+      const seen = new Set<string>();
+      arr.forEach((p: any) => {
+        const id = p.pharmacies?.id;
+        if (!id || seen.has(id)) return;
+        seen.add(id);
+        phCount[id] = (phCount[id] ?? 0) + 1;
+        phTotals[id] = (phTotals[id] ?? 0) + Number(p.price_cash);
+        phMeta[id] = p.pharmacies;
+        (phBreakdown[id] ??= []).push({
+          drug:
+            resolved[drugIdx].drug?.brand_name ??
+            resolved[drugIdx].drug?.generic_name ??
+            resolved[drugIdx].parsed.drug,
+          price: Number(p.price_cash),
+        });
+      });
+    });
+
+    const oneStopAll = Object.entries(phCount)
+      .filter(([, c]) => c === drugCount)
+      .map(([id]) => ({
+        id,
+        pharmacy: phMeta[id],
+        total: phTotals[id],
+        items: phBreakdown[id],
+      }))
+      .sort((a, b) => a.total - b.total);
+
+    const bestOneStop = oneStopAll[0] ?? null;
+    const restOneStop = oneStopAll.slice(1, 5);
+
+    return {
+      splitItems,
+      splitTotal,
+      uniquePharmacies,
+      bestOneStop,
+      restOneStop,
+      // savings if you go one-stop = oneStop.total - splitTotal (extra cost vs split)
+      // savings if you go split = (bestOneStop?.total ?? 0) - splitTotal
+    };
+  }, [priceQueries.map((q) => q.dataUpdatedAt).join("|")]);
+
+  if (loading) {
+    return (
+      <div className="mt-8 flex items-center justify-center rounded-2xl border border-border bg-card py-10">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!analysis) return null;
+
+  const { splitItems, splitTotal, uniquePharmacies, bestOneStop, restOneStop } = analysis;
+  const oneStopExtra = bestOneStop ? bestOneStop.total - splitTotal : null;
+
+  return (
+    <section className="mt-10 overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="border-b border-border/80 bg-gradient-to-br from-accent/10 via-card to-card px-6 py-5">
+        <div className="font-mono text-[10px] uppercase tracking-wider text-accent">
+          Smart bundle · Pick your plan
+        </div>
+        <h2 className="mt-1 text-2xl font-light tracking-tight">
+          Fill all {splitItems.length} drugs the way that suits you
+        </h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Some users prefer one pharmacy run. Others chase the lowest price across town. Here's both.
+        </p>
+      </div>
+
+      <div className="grid gap-px bg-border md:grid-cols-2">
+        {/* One-stop plan */}
+        <div className="bg-card p-6">
+          <div className="flex items-center justify-between">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              One-stop · all drugs at one pharmacy
+            </div>
+            {bestOneStop && (
+              <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-success">
+                Recommended
+              </span>
+            )}
+          </div>
+
+          {!bestOneStop ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              No single pharmacy carries all {splitItems.length} drugs in our verified data yet —
+              the split plan on the right is your best option.
+            </p>
+          ) : (
+            <>
+              <div className="mt-3 text-2xl font-light tracking-tight">
+                {bestOneStop.pharmacy?.chain_name ?? bestOneStop.pharmacy?.name}
+              </div>
+              <div className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
+                <span>
+                  {[
+                    bestOneStop.pharmacy?.address,
+                    bestOneStop.pharmacy?.city,
+                    bestOneStop.pharmacy?.state,
+                    bestOneStop.pharmacy?.zip,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-baseline gap-3">
+                <div className="font-mono text-3xl">{formatPrice(bestOneStop.total)}</div>
+                <div className="text-[11px] text-muted-foreground">total cash · 1 trip</div>
+              </div>
+              {oneStopExtra != null && oneStopExtra > 0 && (
+                <div className="mt-1 text-[11px] text-warning">
+                  +{formatPrice(oneStopExtra)} more than the split plan
+                </div>
+              )}
+              {oneStopExtra != null && oneStopExtra <= 0 && (
+                <div className="mt-1 text-[11px] text-success">
+                  Same or cheaper than splitting — easy choice
+                </div>
+              )}
+
+              <ul className="mt-4 divide-y divide-border/40 border-t border-border/40">
+                {bestOneStop.items.map((it, i) => (
+                  <li key={i} className="flex items-center justify-between py-2 text-xs">
+                    <span className="text-muted-foreground">{it.drug}</span>
+                    <span className="font-mono">{formatPrice(it.price)}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    `${bestOneStop.pharmacy?.name ?? bestOneStop.pharmacy?.chain_name ?? ""} ${[
+                      bestOneStop.pharmacy?.address,
+                      bestOneStop.pharmacy?.city,
+                      bestOneStop.pharmacy?.state,
+                      bestOneStop.pharmacy?.zip,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-foreground px-4 text-xs font-medium text-background hover:opacity-90"
+                >
+                  <MapPin className="h-3.5 w-3.5" /> Directions
+                </a>
+                {bestOneStop.pharmacy?.phone && (
+                  <a
+                    href={`tel:${bestOneStop.pharmacy.phone}`}
+                    className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-background px-4 text-xs"
+                  >
+                    Call {bestOneStop.pharmacy.phone}
+                  </a>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Split plan */}
+        <div className="bg-card p-6">
+          <div className="flex items-center justify-between">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              Lowest possible · best price per drug
+            </div>
+            {oneStopExtra != null && oneStopExtra > 0 && (
+              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent">
+                Cheapest
+              </span>
+            )}
+          </div>
+
+          <div className="mt-3 text-2xl font-light tracking-tight">
+            {uniquePharmacies} pharmac{uniquePharmacies === 1 ? "y" : "ies"} · {splitItems.length} stops
+          </div>
+
+          <div className="mt-4 flex items-baseline gap-3">
+            <div className="font-mono text-3xl">{formatPrice(splitTotal)}</div>
+            <div className="text-[11px] text-muted-foreground">total cash</div>
+          </div>
+          {oneStopExtra != null && oneStopExtra > 0 && (
+            <div className="mt-1 text-[11px] text-success">
+              Save {formatPrice(oneStopExtra)} vs one-stop plan
+            </div>
+          )}
+
+          <ul className="mt-4 divide-y divide-border/40 border-t border-border/40">
+            {splitItems.map((it, i) => (
+              <li key={i} className="flex items-center justify-between gap-3 py-2 text-xs">
+                <div className="min-w-0">
+                  <div className="truncate text-foreground">{it.drug}</div>
+                  <div className="truncate text-muted-foreground">
+                    {it.pharmacy?.chain_name ?? it.pharmacy?.name} · {it.pharmacy?.city}
+                  </div>
+                </div>
+                <span className="font-mono">{formatPrice(it.price)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Other one-stop options */}
+      {restOneStop.length > 0 && (
+        <div className="border-t border-border/60 bg-secondary/20 px-6 py-5">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            Other pharmacies carrying all {splitItems.length} drugs
+          </div>
+          <ul className="mt-3 divide-y divide-border/40">
+            {restOneStop.map((opt) => (
+              <li
+                key={opt.id}
+                className="flex items-center justify-between gap-3 py-2.5 text-sm"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-medium">
+                    {opt.pharmacy?.chain_name ?? opt.pharmacy?.name}
+                  </div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {opt.pharmacy?.city}, {opt.pharmacy?.state} · {opt.pharmacy?.zip}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono">{formatPrice(opt.total)}</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    +{formatPrice(opt.total - (bestOneStop?.total ?? opt.total))} vs best
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
