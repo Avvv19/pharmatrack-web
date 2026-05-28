@@ -21,6 +21,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as HipaaRouteImport } from './routes/hipaa'
 import { Route as FormularyRouteImport } from './routes/formulary'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as DataSourcesRouteImport } from './routes/data-sources'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as B2bRouteImport } from './routes/b2b'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -96,6 +97,11 @@ const FormularyRoute = FormularyRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataSourcesRoute = DataSourcesRouteImport.update({
+  id: '/data-sources',
+  path: '/data-sources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompareRoute = CompareRouteImport.update({
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/b2b': typeof B2bRoute
   '/compare': typeof CompareRoute
+  '/data-sources': typeof DataSourcesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulary': typeof FormularyRoute
   '/hipaa': typeof HipaaRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/b2b': typeof B2bRoute
   '/compare': typeof CompareRoute
+  '/data-sources': typeof DataSourcesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulary': typeof FormularyRoute
   '/hipaa': typeof HipaaRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/b2b': typeof B2bRoute
   '/compare': typeof CompareRoute
+  '/data-sources': typeof DataSourcesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/formulary': typeof FormularyRoute
   '/hipaa': typeof HipaaRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/b2b'
     | '/compare'
+    | '/data-sources'
     | '/forgot-password'
     | '/formulary'
     | '/hipaa'
@@ -307,6 +317,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/b2b'
     | '/compare'
+    | '/data-sources'
     | '/forgot-password'
     | '/formulary'
     | '/hipaa'
@@ -337,6 +348,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/b2b'
     | '/compare'
+    | '/data-sources'
     | '/forgot-password'
     | '/formulary'
     | '/hipaa'
@@ -368,6 +380,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   B2bRoute: typeof B2bRoute
   CompareRoute: typeof CompareRoute
+  DataSourcesRoute: typeof DataSourcesRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FormularyRoute: typeof FormularyRoute
   HipaaRoute: typeof HipaaRoute
@@ -467,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data-sources': {
+      id: '/data-sources'
+      path: '/data-sources'
+      fullPath: '/data-sources'
+      preLoaderRoute: typeof DataSourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compare': {
@@ -635,6 +655,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   B2bRoute: B2bRoute,
   CompareRoute: CompareRoute,
+  DataSourcesRoute: DataSourcesRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FormularyRoute: FormularyRoute,
   HipaaRoute: HipaaRoute,
