@@ -1,10 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Activity, Database, FileCheck, Loader2, ShieldCheck, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
+async function requireSystemAdmin() {
+  const { data: userRes } = await supabase.auth.getUser();
+  if (!userRes?.user) throw redirect({ to: "/auth" });
+  const { data } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userRes.user.id)
+    .eq("role", "system_admin")
+    .maybeSingle();
+  if (!data) throw redirect({ to: "/dashboard" });
+}
+
 export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: requireSystemAdmin,
   head: () => ({ meta: [{ title: "Admin · Compliance — PharmaTrack AI" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
