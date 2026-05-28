@@ -15,7 +15,10 @@ import {
   Copy,
   ExternalLink,
   Pill,
+  X,
+  Plus,
 } from "lucide-react";
+
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { toast } from "sonner";
@@ -49,21 +52,28 @@ type Parsed = {
   drugs: ParsedDrug[];
 };
 
-// Mock OCR — returns 1-3 drugs that exist in the DB so live compare returns rows.
+const DRUG_POOL: ParsedDrug[] = [
+  { drug: "Amoxicillin", strength: "500 mg", quantity: 21, refills: 0 },
+  { drug: "Atorvastatin", strength: "20 mg", quantity: 30, refills: 5 },
+  { drug: "Metformin", strength: "500 mg", quantity: 60, refills: 5 },
+  { drug: "Lisinopril", strength: "10 mg", quantity: 30, refills: 5 },
+  { drug: "Sertraline", strength: "50 mg", quantity: 30, refills: 3 },
+  { drug: "Amlodipine", strength: "5 mg", quantity: 30, refills: 5 },
+  { drug: "Omeprazole", strength: "20 mg", quantity: 30, refills: 3 },
+  { drug: "Levothyroxine", strength: "50 mcg", quantity: 30, refills: 5 },
+];
+
+// Mock OCR — most real prescriptions are a single drug. Match name from filename
+// when possible; otherwise default to one drug from the pool.
 function mockParse(fileName: string): Parsed {
-  const pool: ParsedDrug[] = [
-    { drug: "Atorvastatin", strength: "20 mg", quantity: 30, refills: 5 },
-    { drug: "Metformin", strength: "500 mg", quantity: 60, refills: 5 },
-    { drug: "Lisinopril", strength: "10 mg", quantity: 30, refills: 5 },
-    { drug: "Sertraline", strength: "50 mg", quantity: 30, refills: 3 },
-    { drug: "Amlodipine", strength: "5 mg", quantity: 30, refills: 5 },
-  ];
-  const seed = fileName.length;
-  const count = (seed % 3) + 1; // 1-3 drugs
-  const start = seed % pool.length;
-  const drugs: ParsedDrug[] = [];
-  for (let i = 0; i < count; i++) drugs.push(pool[(start + i) % pool.length]);
-  return { prescriber: "Dr. M. Patel, MD", drugs };
+  const lower = fileName.toLowerCase();
+  const matches = DRUG_POOL.filter((d) => lower.includes(d.drug.toLowerCase()));
+  if (matches.length > 0) {
+    return { prescriber: "Dr. M. Patel, MD", drugs: matches };
+  }
+  // Default: ONE drug (deterministic by filename length)
+  const idx = fileName.length % DRUG_POOL.length;
+  return { prescriber: "Dr. M. Patel, MD", drugs: [DRUG_POOL[idx]] };
 }
 
 function estimateCopay(cashPrice: number, tier: "preferred" | "standard" | "high_deductible") {
@@ -76,13 +86,32 @@ function UploadPrescriptionPage() {
   const [file, setFile] = useState<File | null>(null);
   const [parsing, setParsing] = useState(false);
   const [result, setResult] = useState<Parsed | null>(null);
-  const [insuranceOpen, setInsuranceOpen] = useState(false);
+  const [insuranceOpen, setInsuranceOpen] = useState(true);
   const [insurance, setInsurance] = useState<{
     provider: string;
     memberId: string;
     tier: "preferred" | "standard" | "high_deductible";
     applied: boolean;
   }>({ provider: "", memberId: "", tier: "standard", applied: false });
+
+  const removeDrug = (idx: number) => {
+    if (!result) return;
+    const next = result.drugs.filter((_, i) => i !== idx);
+    if (next.length === 0) {
+      toast.info("All drugs removed — add one to compare prices");
+    }
+    setResult({ ...result, drugs: next });
+  };
+
+  const addDrug = (d: ParsedDrug) => {
+    if (!result) return;
+    if (result.drugs.some((x) => x.drug.toLowerCase() === d.drug.toLowerCase())) {
+      toast.error(`${d.drug} is already in the list`);
+      return;
+    }
+    setResult({ ...result, drugs: [...result.drugs, d] });
+    toast.success(`Added ${d.drug}`);
+  };
 
   const handleFile = (f: File | null) => {
     if (!f) return;
@@ -97,6 +126,8 @@ function UploadPrescriptionPage() {
       toast.success(`Found ${parsed.drugs.length} drug${parsed.drugs.length > 1 ? "s" : ""} — comparing prices now`);
     }, 1100);
   };
+
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -172,7 +203,7 @@ function UploadPrescriptionPage() {
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10">
                         <Pill className="h-4 w-4 text-accent" />
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm font-medium text-foreground">
                           {d.drug} <span className="text-muted-foreground">· {d.strength}</span>
                         </div>
@@ -180,10 +211,26 @@ function UploadPrescriptionPage() {
                           Qty {d.quantity} · {d.refills} refills
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => removeDrug(i)}
+                        aria-label={`Remove ${d.drug}`}
+                        title="Remove this drug"
+                        className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     </li>
                   ))}
+                  {result.drugs.length === 0 && (
+                    <li className="py-3 text-xs text-muted-foreground">
+                      No drugs in list. Add one below to compare prices.
+                    </li>
+                  )}
                 </ul>
+                <AddDrugForm onAdd={addDrug} existing={result.drugs} />
               </div>
+
             )}
           </div>
         </div>
@@ -940,6 +987,100 @@ function BundleSummary({ drugs }: { drugs: ParsedDrug[] }) {
         </div>
       )}
     </section>
+  );
+}
+
+/* ---------- Add drug form (manual entry) ---------- */
+
+function AddDrugForm({
+  onAdd,
+  existing,
+}: {
+  onAdd: (d: ParsedDrug) => void;
+  existing: ParsedDrug[];
+}) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [strength, setStrength] = useState("");
+  const [quantity, setQuantity] = useState(30);
+
+  const submit = () => {
+    const trimmed = name.trim();
+    if (trimmed.length < 2) {
+      toast.error("Enter a drug name");
+      return;
+    }
+    onAdd({
+      drug: trimmed.charAt(0).toUpperCase() + trimmed.slice(1),
+      strength: strength.trim() || "—",
+      quantity: Number(quantity) || 30,
+      refills: 0,
+    });
+    setName("");
+    setStrength("");
+    setQuantity(30);
+    setOpen(false);
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-dashed border-border bg-background px-3 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+      >
+        <Plus className="h-3 w-3" /> Add another drug
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-2 rounded-lg border border-border bg-background p-3">
+      <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_80px_auto]">
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Drug name"
+          className="h-9 rounded-md border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+        />
+        <input
+          value={strength}
+          onChange={(e) => setStrength(e.target.value)}
+          placeholder="Strength e.g. 500 mg"
+          className="h-9 rounded-md border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+        />
+        <input
+          type="number"
+          min={1}
+          value={quantity}
+          onChange={(e) => setQuantity(Number(e.target.value))}
+          placeholder="Qty"
+          className="h-9 rounded-md border border-border bg-background px-2.5 text-sm outline-none focus:border-accent"
+        />
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={submit}
+            className="h-9 rounded-full bg-foreground px-3 text-[11px] font-medium text-background hover:opacity-90"
+          >
+            Add
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="h-9 rounded-full border border-border bg-background px-3 text-[11px] text-muted-foreground hover:text-foreground"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+      {existing.length > 0 && (
+        <div className="mt-2 text-[10px] text-muted-foreground">
+          Already in list: {existing.map((d) => d.drug).join(", ")}
+        </div>
+      )}
+    </div>
   );
 }
 
