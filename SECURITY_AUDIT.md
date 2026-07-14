@@ -11,7 +11,8 @@ route boundary, and CORS header.
 **No hardcoded secrets, service keys, or credentials were found in the
 current repository state.** The prior tracked `.env` has already been
 removed and replaced with `.env.example`; `.gitignore` blocks re-adding
-env files.
+env files. The repository owner reports that the previously exposed Resend
+credential has been revoked or rotated.
 
 All backend secrets are read from runtime environment (`Deno.env.get`
 in edge functions, `process.env` inside server-function handlers). No
@@ -171,12 +172,11 @@ _None._
   already tracked in the file's TODO.
 - Fix: verify a custom domain in Resend and swap the `FROM`.
 
-**L3 · `.env` history not purged**
-- The tracked `.env` was removed from the working tree in an earlier
-  commit, but earlier commits still contain the previous
-  `RESEND_API_KEY` value. Rotate the Resend key (already advised) and
-  run `git filter-repo` / BFG on the mirror before publishing the
-  repo publicly.
+**L3 · Remote `.env` history replacement pending review**
+- A cleaned mirror was created with `git-filter-repo` and contains no
+  reachable `.env` objects. The remote `main` history is unchanged until
+  the owner reviews the impact and explicitly approves the required
+  force-push.
 
 ### Informational (verified, not an issue)
 
