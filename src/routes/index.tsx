@@ -26,7 +26,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Deterministic visibility into every major pharmacy chain, with AI logic grounded in verified PBM contracts. HIPAA-native from day one.",
+          "A personal prototype for deterministic price comparisons and AI explanations grounded in configured application data.",
       },
       {
         property: "og:title",
@@ -101,7 +101,7 @@ function Hero() {
           className="text-body-lg mt-6 max-w-2xl animate-fade-in text-pretty text-muted-foreground"
           style={{ animationDelay: "120ms" }}
         >
-          Real-time cash, insurance, and contract prices across every major US pharmacy chain — each result trust-scored, time-stamped, and grounded in verified PBM data. HIPAA-native. No coupons, no guesswork.
+          Explore configured cash, insurance, and contract-price examples with trust scores and timestamps. Data coverage and freshness depend on the connected sources; this prototype is not a pricing authority or compliance-certified system.
         </p>
 
         {/* CTAs */}
@@ -491,7 +491,7 @@ function FAQ() {
     },
     {
       q: "Is this HIPAA compliant?",
-      a: "Yes — HIPAA-native from day one. We sign Business Associate Agreements with covered entities, store all PHI encrypted at rest with AES-256, never log PHI to third-party observability, and maintain a hash-chained immutable audit ledger of every access.",
+      a: "No compliance certification is claimed. The prototype includes privacy-aware patterns such as access controls, audit-oriented records, and telemetry scrubbing, but it has not been externally assessed or authorized to process protected health information.",
     },
     {
       q: "How is this different from GoodRx?",

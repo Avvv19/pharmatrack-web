@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Real-time US pharmaceutical pricing intelligence with deterministic trust scoring, AI explanations, and HIPAA-native compliance.",
+          "Personal pharmaceutical pricing prototype with deterministic trust scoring, AI explanations, and privacy-aware control patterns.",
       },
       { property: "og:title", content: "PharmaTrack AI — The Bloomberg Terminal for Drug Pricing" },
       {
         property: "og:description",
         content:
-          "Compare real drug prices across pharmacies. Trust-scored, AI-explained, HIPAA-native.",
+          "Explore example drug-price comparisons with trust scoring and constrained AI explanations.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
