@@ -13,6 +13,11 @@ We aim to acknowledge within 48 hours and ship a fix or mitigation within
 
 Secrets are **never** committed to the repository.
 
+The previously exposed Resend credential is reported revoked or rotated by
+the repository owner. Replacement values belong only in the managed runtime
+secret store; never copy them into issues, logs, screenshots, fixtures, or
+documentation.
+
 | Secret | Where it lives | Read from |
 | --- | --- | --- |
 | `SUPABASE_SERVICE_ROLE_KEY` | Lovable Cloud runtime secrets | Edge functions (`Deno.env`), server functions only |
@@ -93,7 +98,8 @@ See `.env.example` for the full list. Naming rules:
 2. **Revoke** any external tokens (Resend, Sentry, PostHog, Mapbox) via
    the provider dashboard.
 3. **Purge** the value from git history (`git filter-repo` / BFG) if it
-   was ever committed. Re-run trufflehog / gitleaks to confirm.
+   was ever committed. Review the rewrite impact before any force-push and
+   re-run the hosted Gitleaks workflow to confirm.
 4. **Investigate**: query `governance.audit_log` for actions during the
    exposure window; query `public.suspicious_activity` for anomalies.
 5. **Communicate**: notify affected users per the DPA/HIPAA obligations

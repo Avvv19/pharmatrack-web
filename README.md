@@ -41,13 +41,11 @@ npm run build
 
 The repository does not currently define an automated unit/integration test script. Administrative diagnostics are useful application checks but are not a substitute for a repeatable test suite.
 
-## Security status - action required
+## Security status
 
-A Resend API credential was previously committed in `.env` revisions. The current tracked tree does not contain a non-empty Resend key, and `.env.example` uses an empty placeholder. However, the historical credential must be treated as compromised.
+The previously exposed Resend credential is reported revoked or rotated by the repository owner. Current code uses a managed `RESEND_API_KEY` runtime secret, and no active key is present in tracked files. A cleaned history rewrite has been prepared locally for review; the remote `main` history has not been force-pushed.
 
-**Provider action required:** revoke or rotate the old Resend credential in the Resend account. Until that action is confirmed, this repository is not considered fully remediated. Git history has not been rewritten, and no claim of complete secret removal is made.
-
-See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for the verified local findings and remaining steps.
+See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for commands, results, deployment-verification boundaries, and the remaining review decision.
 
 ## Limitations
 
@@ -55,7 +53,7 @@ See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for the verified local fi
 - No production data-source freshness guarantee
 - No automated test suite in `package.json`
 - AI-assisted codebase requiring careful human review
-- Historical secret remains reachable until a separately authorized history rewrite, even after provider rotation
+- Remote historical objects remain reachable until the reviewed history rewrite is adopted; provider revocation remains required regardless.
 
 ## Future work
 
