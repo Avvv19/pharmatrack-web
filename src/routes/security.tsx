@@ -10,7 +10,7 @@ export const Route = createFileRoute("/security")({
       {
         name: "description",
         content:
-          "HIPAA-native architecture, AES-256 encryption, immutable audit ledger, SOC 2 Type II in progress.",
+          "Prototype security controls, encrypted transport/storage provided by configured services, and audit-oriented records. No compliance certification is claimed.",
       },
       { property: "og:title", content: "Security & Compliance — PharmaTrack AI" },
       {
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/security")({
 const pillars = [
   {
     icon: ShieldCheck,
-    title: "HIPAA-native",
+    title: "Privacy-aware prototype",
     body: "BAA available. PHI never logged to third-party observability. Field-level encryption for any identified attribute.",
   },
   {

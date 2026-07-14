@@ -41,7 +41,7 @@ function AboutPage() {
           <p className="mt-6">
             PharmaTrack AI is a deterministic pricing intelligence engine with an AI
             explanation layer on top — not the other way around. Trust scoring on every
-            price. PBM spread modeling baked in. HIPAA-native from day one.
+            price. The prototype explores PBM spread modeling and privacy-aware controls without claiming verified market coverage or compliance certification.
           </p>
           <p className="mt-6">
             We're a team of pharmacists, ML engineers, and compliance veterans who got

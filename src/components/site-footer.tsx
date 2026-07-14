@@ -40,7 +40,7 @@ export function SiteFooter() {
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Real-time pharmaceutical pricing intelligence with deterministic trust
-              scoring, AI explanations, and HIPAA-native compliance.
+              scoring, AI explanations, and privacy-aware prototype controls.
             </p>
           </div>
 
