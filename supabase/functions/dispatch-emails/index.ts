@@ -1,6 +1,6 @@
 // Dispatcher: drains pending rows from public.email_outbox and sends via Resend.
 //
-// Hardening (production-grade):
+// Implemented hardening measures (not a production-readiness claim):
 //   - Daily send cap (configurable via system_config.daily_email_cap):
 //       * Hard cap defaults to 90 (10-row buffer under Resend free tier 100/day).
 //       * Warning fires once/day when sent_today >= warning_threshold (default 75).
